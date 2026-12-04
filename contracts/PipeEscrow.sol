@@ -71,6 +71,18 @@ contract PipeEscrow {
         verifier = verifierAddress;
     }
 
+    /// @notice Associates this contract with the PIPE token through the Hedera Token Service system contract (0x167).
+    ///         On Hedera a contract cannot hold an HTS token until it is associated. Anyone may call this; it is idempotent.
+    function associateWithToken() external returns (int64 responseCode) {
+        (bool ok, bytes memory result) = address(0x167).call(
+            abi.encodeWithSignature("associateToken(address,address)", address(this), address(pipeToken))
+        );
+        require(ok, "HTS call failed");
+        responseCode = abi.decode(result, (int64));
+        // 22 = SUCCESS, 194 = TOKEN_ALREADY_ASSOCIATED_TO_ACCOUNT
+        require(responseCode == 22 || responseCode == 194, "Association failed");
+    }
+
     /// @notice Locks the total of all fees. agentIds, wallets and fees are parallel arrays; agentIds must be unique.
     function fund(
         string calldata pipelineId,

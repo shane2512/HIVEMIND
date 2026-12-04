@@ -139,6 +139,35 @@ describe('PipeEscrow v2', () => {
     await expectRevert(s.escrow.connect(s.verifier).releasePayment('p1', 'agent-a', H1), 'Not releasable');
   });
 
+  describe('HTS association', () => {
+    const HTS = '0x0000000000000000000000000000000000000167';
+
+    async function installMockHts(responseCode) {
+      const Mock = await ethers.getContractFactory('MockHts');
+      const mock = await Mock.deploy();
+      await mock.waitForDeployment();
+      const runtime = await ethers.provider.getCode(await mock.getAddress());
+      await network.provider.send('hardhat_setCode', [HTS, runtime]);
+      await network.provider.send('hardhat_setStorageAt', [HTS, '0x0', ethers.toBeHex(responseCode, 32)]);
+    }
+
+    it('succeeds when the token service answers SUCCESS or ALREADY_ASSOCIATED', async () => {
+      const s = await setup();
+      await installMockHts(0);
+      await s.escrow.associateWithToken();
+      await installMockHts(194);
+      await s.escrow.associateWithToken();
+    });
+
+    it('reverts on any other response code and when the system contract is absent', async () => {
+      const s = await setup();
+      await installMockHts(167);
+      await expectRevert(s.escrow.associateWithToken(), 'Association failed');
+      await network.provider.send('hardhat_setCode', [HTS, '0x']);
+      await expectRevert(s.escrow.associateWithToken(), '');
+    });
+  });
+
   it('constructor rejects a zero verifier, token or timeout', async () => {
     const [, verifier] = await ethers.getSigners();
     const Escrow = await ethers.getContractFactory('PipeEscrow');

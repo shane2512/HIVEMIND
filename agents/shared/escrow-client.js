@@ -9,6 +9,7 @@ const ESCROW_ABI = [
   'function fund(string pipelineId, string[] agentIds, address[] wallets, uint256[] fees) external',
   'function releasePayment(string pipelineId, string agentId, bytes32 attestationHash) external',
   'function claimTimeout(string pipelineId) external',
+  'function associateWithToken() external returns (int64)',
   'function verifier() view returns (address)',
   'function getPipelineSummary(string pipelineId) view returns (uint8 status, address payer, uint256 totalLocked, uint256 totalReleased, uint256 timeoutAt, uint256 pendingPayments)',
   'function getPayee(string pipelineId, string agentId) view returns (address wallet, uint256 amount, bool paid, bytes32 attestationHash)'
@@ -26,6 +27,10 @@ function createEscrowClient({ wallet = getWallet(), escrowAddress = process.env.
 
   return {
     address: escrowAddress,
+    async associate() {
+      const receipt = await (await escrow.associateWithToken()).wait();
+      return { txHash: receipt.hash };
+    },
     async getVerifier() {
       return escrow.verifier();
     },

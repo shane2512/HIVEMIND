@@ -31,6 +31,11 @@ async function main() {
   const address = await escrow.getAddress();
   upsertEnvValues({ PIPE_ESCROW_ADDRESS: address });
 
+  // A Hedera contract cannot hold an HTS token until it is associated with it.
+  const assoc = await escrow.associateWithToken();
+  await assoc.wait();
+  console.log(`Escrow associated with PIPE token (tx ${assoc.hash})`);
+
   console.log(`PIPE_ESCROW_ADDRESS=${address}`);
   console.log(`HashScan: https://hashscan.io/testnet/contract/${address}`);
 }
