@@ -26,6 +26,10 @@ function pagedFetch(all, pageSize = 2) {
   const impl = async (url) => {
     calls.push(url);
     const u = new URL(url);
+    // Mirrors the real Mirror Node, which answers HTTP 400 to sequencenumber=gt:0 or lte:0 (sequence numbers start at 1).
+    if (u.searchParams.getAll('sequencenumber').some((v) => /^(gt|lte|lt):0$/.test(v))) {
+      return { ok: false, status: 400, json: async () => ({}) };
+    }
     const gt = Number((u.searchParams.getAll('sequencenumber').find((v) => v.startsWith('gt:')) || 'gt:0').slice(3));
     const lteParam = u.searchParams.getAll('sequencenumber').find((v) => v.startsWith('lte:'));
     const lte = lteParam ? Number(lteParam.slice(4)) : Infinity;
@@ -46,6 +50,13 @@ test('range read follows pagination links and returns ascending order with payer
   assert.deepEqual(out.map((m) => m.sequenceNumber), [1, 2, 3, 4, 5]);
   assert.ok(out.every((m) => m.payerAccountId === '0.0.1001'));
   assert.equal(calls.length, 3);
+});
+
+test('first read of a topic never sends sequencenumber=gt:0 (the real Mirror Node answers 400)', async () => {
+  const { impl, calls } = pagedFetch([1, 2].map((n) => raw(n, { n })), 10);
+  const out = await readTopicMessagesRange('0.0.5', { afterSequence: 0, fetchImpl: impl });
+  assert.equal(out.length, 2);
+  assert.ok(!calls.some((c) => /gt(%3A|:)0/.test(c)), calls.join(' '));
 });
 
 test('range read honours afterSequence', async () => {

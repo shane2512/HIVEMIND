@@ -139,8 +139,28 @@ These tests prove the logic and failure paths. They do not prove behaviour on He
 
 ## 12. Deployment and on-chain references
 
-None yet for this work. No transaction IDs, token IDs, topic IDs for new runs, escrow address, deployment URLs or `artifacts/runs/` bundles exist.
-They require a funded testnet `.env`; the steps are in `docs/OPERATIONS.md`.
+Deployed on Hedera testnet on 2026-12-04 from operator account `0.0.8065270` (a throwaway testnet account) using the repository scripts.
+Output copied from the script logs; the HashScan pages are the independent source.
+
+| Item | ID / address | Link |
+|---|---|---|
+| HCS registry topic | `0.0.11730408` | https://hashscan.io/testnet/topic/0.0.11730408 |
+| HCS task topic | `0.0.11730409` | https://hashscan.io/testnet/topic/0.0.11730409 |
+| HCS attestation topic | `0.0.11730410` | https://hashscan.io/testnet/topic/0.0.11730410 |
+| HCS report topic | `0.0.11730412` | https://hashscan.io/testnet/topic/0.0.11730412 |
+| HCS blacklist topic | `0.0.11730414` | https://hashscan.io/testnet/topic/0.0.11730414 |
+| PIPE token (HTS) | `0.0.11730433` | https://hashscan.io/testnet/token/0.0.11730433 |
+| Pipeline NFT collection (HTS) | `0.0.11730434` | https://hashscan.io/testnet/token/0.0.11730434 |
+| PipeEscrow v2 | `0xf44c0A5ff475B6062Da536479c83D04570a1a3b1` | https://hashscan.io/testnet/contract/0xf44c0A5ff475B6062Da536479c83D04570a1a3b1 |
+| Escrow HTS association tx | `0x9f381125d6d637bb3ba99765504f257f2b0edb2fd8422cebc17110e940313510` | https://hashscan.io/testnet/transaction/0x9f381125d6d637bb3ba99765504f257f2b0edb2fd8422cebc17110e940313510 |
+
+This confirms on a real network that the v2 escrow deploys through the hashio relay and that `associateWithToken()` succeeds against the real HTS system contract.
+The escrow verifier is the operator's EVM address `0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409`.
+
+Operational finding recorded for honesty: during setup, free account-balance queries returned `BUSY` from all 7 testnet nodes (the SDK then reported `timeout exceeded`),
+while transactions and the JSON-RPC relay worked. The client in `agents/shared/hedera-client.js` is now bounded (`HEDERA_MAX_ATTEMPTS`, `HEDERA_REQUEST_TIMEOUT_MS`) and can be pinned with `HEDERA_NODES`.
+
+Still missing: lifecycle events on the new registry topic (as of the last Mirror Node read the topic was empty), any pipeline run, evidence bundle, settlement transaction, deployed dashboard URL.
 
 ## 13. Why the work is substantive
 

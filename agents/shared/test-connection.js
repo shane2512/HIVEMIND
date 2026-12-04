@@ -17,10 +17,14 @@ async function testConnection() {
 }
 
 if (require.main === module) {
+  console.log('Querying account balance (bounded: up to HEDERA_MAX_ATTEMPTS tries, HEDERA_REQUEST_TIMEOUT_MS each)...');
   testConnection()
     .then(() => process.exit(0))
     .catch((err) => {
-      console.error(err.message);
+      console.error(`Connection test failed: ${err.message}`);
+      if (/BUSY/.test(err.message)) {
+        console.error('The Hedera testnet nodes reported BUSY. This is load on the network, not your credentials. Retry in a minute.');
+      }
       process.exit(1);
     });
 }

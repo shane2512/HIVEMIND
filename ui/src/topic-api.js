@@ -171,7 +171,10 @@ export async function readTopicSince(topicId, afterSequence = 0, maxMessages = 5
   const params = new URLSearchParams();
   params.set('limit', '100');
   params.set('order', 'asc');
-  params.append('sequencenumber', `gt:${afterSequence}`);
+  // The Mirror Node rejects `sequencenumber=gt:0` with HTTP 400, so omit the filter for the first read.
+  if (afterSequence > 0) {
+    params.append('sequencenumber', `gt:${afterSequence}`);
+  }
 
   let url = `${base}/api/v1/topics/${topicId}/messages?${params.toString()}`;
   const raw = [];

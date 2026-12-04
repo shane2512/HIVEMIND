@@ -147,7 +147,10 @@ async function readTopicMessagesRange(topicId, options = {}) {
   const params = new URLSearchParams();
   params.set('limit', String(MIRROR_PAGE_LIMIT));
   params.set('order', 'asc');
-  params.append('sequencenumber', `gt:${afterSequence}`);
+  // The Mirror Node rejects `sequencenumber=gt:0` with HTTP 400 (sequence numbers start at 1), so omit the filter for the first read.
+  if (afterSequence > 0) {
+    params.append('sequencenumber', `gt:${afterSequence}`);
+  }
   if (upToSequence !== null) {
     params.append('sequencenumber', `lte:${upToSequence}`);
   }
