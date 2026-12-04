@@ -27,6 +27,8 @@
     "task:mock": "node scripts/publish-mock-taskbundle.js",
     "pipeline:complete": "node scripts/publish-pipeline-complete.js",
     "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:contracts": "hardhat test",
+    "settlement:start": "node agents/settlement/index.js",
     "evidence:build": "node scripts/evidence-build.js",
     "evidence:verify": "node scripts/evidence-verify.js",
     "lifecycle:bootstrap": "node scripts/lifecycle-bootstrap.js",

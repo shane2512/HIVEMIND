@@ -6,6 +6,20 @@ interface IERC20 {
     function transferFrom(address from, address to, uint256 value) external returns (bool);
 }
 
+/// @title PipeEscrow v2 (ETHGlobal continuity)
+/// @notice Locks PIPE for a pipeline and releases each agent's fee only when the settlement verifier
+///         presents the hash of the HCS attestation (or evidence bundle) that justifies the payment.
+///
+/// Changes from v1 (see docs/AUDIT_NOTE.md, finding 4):
+///  - releasePayment is restricted to `verifier`. v1 had no caller restriction and no attestation reference.
+///  - every release records a non-zero attestation hash on-chain and in the PaymentReleased event.
+///  - payees are keyed by agentId, not wallet, so several agents may share one wallet (the built-in agents do),
+///    and a payment is always tied to a role in the blueprint.
+///  - the plumber is a normal payee (agentId "plumber-01").
+///
+/// Limits: the contract cannot read HCS. It trusts `verifier` to have checked the attestation off-chain
+/// (agents/shared/core/settlement.mjs). A compromised verifier key can release pipelines early, never to a
+/// wallet that was not fixed at fund() time, and never after the timeout.
 contract PipeEscrow {
     enum PipelineStatus {
         UNFUNDED,
@@ -18,103 +32,108 @@ contract PipeEscrow {
     struct Pipeline {
         PipelineStatus status;
         address payer;
-        address plumberWallet;
-        uint256 plumberFee;
         uint256 totalLocked;
         uint256 totalReleased;
         uint256 timeoutAt;
         uint256 pendingPayments;
     }
 
+    struct Payee {
+        address wallet;
+        uint256 amount;
+        bool paid;
+        bytes32 attestationHash;
+    }
+
     IERC20 public immutable pipeToken;
     uint256 public immutable timeoutSeconds;
+    address public immutable verifier;
 
     mapping(string => Pipeline) private pipelines;
-    mapping(string => mapping(address => uint256)) private feesByAgent;
-    mapping(string => mapping(address => bool)) private paid;
+    mapping(string => mapping(string => Payee)) private payees;
 
-    event PipelineFunded(string pipelineId, uint256 totalAmount, uint256 timestamp);
-    event PaymentReleased(string pipelineId, address agent, uint256 amount);
+    event PipelineFunded(string pipelineId, uint256 totalAmount, uint256 timeoutAt);
+    event PaymentReleased(string pipelineId, string agentId, address wallet, uint256 amount, bytes32 attestationHash);
     event PipelineSettled(string pipelineId, uint256 timestamp);
     event TimeoutClaimed(string pipelineId, address payer, uint256 refundAmount);
 
-    constructor(address pipeTokenAddress, uint256 defaultTimeoutSeconds) {
-        require(pipeTokenAddress != address(0), "Invalid token");
-        require(defaultTimeoutSeconds > 0, "Invalid timeout");
-        pipeToken = IERC20(pipeTokenAddress);
-        timeoutSeconds = defaultTimeoutSeconds;
+    modifier onlyVerifier() {
+        require(msg.sender == verifier, "Only verifier");
+        _;
     }
 
+    constructor(address pipeTokenAddress, uint256 defaultTimeoutSeconds, address verifierAddress) {
+        require(pipeTokenAddress != address(0), "Invalid token");
+        require(defaultTimeoutSeconds > 0, "Invalid timeout");
+        require(verifierAddress != address(0), "Invalid verifier");
+        pipeToken = IERC20(pipeTokenAddress);
+        timeoutSeconds = defaultTimeoutSeconds;
+        verifier = verifierAddress;
+    }
+
+    /// @notice Locks the total of all fees. agentIds, wallets and fees are parallel arrays; agentIds must be unique.
     function fund(
         string calldata pipelineId,
-        address[] calldata agentWallets,
-        uint256[] calldata agentFees,
-        address plumberWallet,
-        uint256 plumberFee
+        string[] calldata agentIds,
+        address[] calldata wallets,
+        uint256[] calldata fees
     ) external {
         require(bytes(pipelineId).length > 0, "Missing pipelineId");
-        require(agentWallets.length > 0, "No agents");
-        require(agentWallets.length == agentFees.length, "Length mismatch");
-        require(plumberWallet != address(0), "Invalid plumber");
+        require(agentIds.length > 0, "No agents");
+        require(agentIds.length == wallets.length && agentIds.length == fees.length, "Length mismatch");
 
         Pipeline storage p = pipelines[pipelineId];
         require(p.status == PipelineStatus.UNFUNDED, "Already funded");
 
         uint256 total;
-        for (uint256 i = 0; i < agentWallets.length; i++) {
-            address agent = agentWallets[i];
-            uint256 fee = agentFees[i];
-            require(agent != address(0), "Invalid agent");
-            require(fee > 0, "Invalid fee");
-            require(feesByAgent[pipelineId][agent] == 0, "Duplicate agent");
+        for (uint256 i = 0; i < agentIds.length; i++) {
+            require(bytes(agentIds[i]).length > 0, "Missing agentId");
+            require(wallets[i] != address(0), "Invalid wallet");
+            require(fees[i] > 0, "Invalid fee");
+            Payee storage payee = payees[pipelineId][agentIds[i]];
+            require(payee.wallet == address(0), "Duplicate agent");
 
-            feesByAgent[pipelineId][agent] = fee;
-            total += fee;
+            payee.wallet = wallets[i];
+            payee.amount = fees[i];
+            total += fees[i];
         }
-
-        if (plumberFee > 0) {
-            total += plumberFee;
-        }
-
-        require(total > 0, "No funds");
 
         p.status = PipelineStatus.FUNDED;
         p.payer = msg.sender;
-        p.plumberWallet = plumberWallet;
-        p.plumberFee = plumberFee;
         p.totalLocked = total;
         p.timeoutAt = block.timestamp + timeoutSeconds;
-        p.pendingPayments = agentWallets.length + (plumberFee > 0 ? 1 : 0);
+        p.pendingPayments = agentIds.length;
 
         bool ok = pipeToken.transferFrom(msg.sender, address(this), total);
         require(ok, "Token transferFrom failed");
 
-        emit PipelineFunded(pipelineId, total, block.timestamp);
+        emit PipelineFunded(pipelineId, total, p.timeoutAt);
     }
 
-    function releasePayment(string calldata pipelineId, address agentWallet) external {
+    /// @notice Pays one agent. Only the verifier may call. attestationHash is the sha256 of the attestation
+    ///         (or evidence bundle) that was verified off-chain; it must be non-zero and is stored for audit.
+    function releasePayment(string calldata pipelineId, string calldata agentId, bytes32 attestationHash) external onlyVerifier {
         Pipeline storage p = pipelines[pipelineId];
         require(
             p.status == PipelineStatus.FUNDED || p.status == PipelineStatus.IN_PROGRESS,
             "Not releasable"
         );
-        require(agentWallet != address(0), "Invalid wallet");
-        require(!paid[pipelineId][agentWallet], "Already paid");
+        require(block.timestamp < p.timeoutAt, "Pipeline timed out");
+        require(attestationHash != bytes32(0), "Missing attestation hash");
 
-        uint256 amount = feesByAgent[pipelineId][agentWallet];
-        if (amount == 0 && agentWallet == p.plumberWallet) {
-            amount = p.plumberFee;
-        }
-        require(amount > 0, "No fee for wallet");
+        Payee storage payee = payees[pipelineId][agentId];
+        require(payee.wallet != address(0), "Unknown agent");
+        require(!payee.paid, "Already paid");
 
-        paid[pipelineId][agentWallet] = true;
-        p.totalReleased += amount;
+        payee.paid = true;
+        payee.attestationHash = attestationHash;
+        p.totalReleased += payee.amount;
         p.pendingPayments -= 1;
         p.status = PipelineStatus.IN_PROGRESS;
 
-        bool ok = pipeToken.transfer(agentWallet, amount);
+        bool ok = pipeToken.transfer(payee.wallet, payee.amount);
         require(ok, "Token transfer failed");
-        emit PaymentReleased(pipelineId, agentWallet, amount);
+        emit PaymentReleased(pipelineId, agentId, payee.wallet, payee.amount, attestationHash);
 
         if (p.pendingPayments == 0) {
             p.status = PipelineStatus.SETTLED;
@@ -122,6 +141,8 @@ contract PipeEscrow {
         }
     }
 
+    /// @notice After the timeout anyone may return the unreleased remainder to the payer.
+    ///         Agents already paid keep their payment (PARTIAL_TIMEOUT).
     function claimTimeout(string calldata pipelineId) external {
         Pipeline storage p = pipelines[pipelineId];
         require(
@@ -162,5 +183,13 @@ contract PipeEscrow {
     {
         Pipeline storage p = pipelines[pipelineId];
         return (p.status, p.payer, p.totalLocked, p.totalReleased, p.timeoutAt, p.pendingPayments);
+    }
+
+    function getPayee(
+        string calldata pipelineId,
+        string calldata agentId
+    ) external view returns (address wallet, uint256 amount, bool paid, bytes32 attestationHash) {
+        Payee storage payee = payees[pipelineId][agentId];
+        return (payee.wallet, payee.amount, payee.paid, payee.attestationHash);
     }
 }

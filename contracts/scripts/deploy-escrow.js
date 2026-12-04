@@ -19,8 +19,13 @@ async function main() {
   }
 
   const pipeTokenAddress = hederaIdToEvmAddress(process.env.PIPE_TOKEN_ID);
+  // The verifier is the only account allowed to release payments. Use a dedicated key in production;
+  // for the testnet demo it defaults to the deployer.
+  const [deployer] = await ethers.getSigners();
+  const verifier = (process.env.ESCROW_VERIFIER_ADDRESS || '').trim() || deployer.address;
+  console.log(`Escrow verifier: ${verifier}`);
   const Escrow = await ethers.getContractFactory('PipeEscrow');
-  const escrow = await Escrow.deploy(pipeTokenAddress, BigInt(timeoutSeconds));
+  const escrow = await Escrow.deploy(pipeTokenAddress, BigInt(timeoutSeconds), verifier);
   await escrow.waitForDeployment();
 
   const address = await escrow.getAddress();

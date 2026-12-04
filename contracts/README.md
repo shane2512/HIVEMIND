@@ -11,7 +11,36 @@ HIVE MIND deploys two contracts to Hedera EVM testnet:
 
 ---
 
-## PipeEscrow.sol
+## PipeEscrow v2 (ETHGlobal continuity): current interface
+
+The interface below this section describes the pre-ETHGlobal design (`afc3c77`). The contract in this repository is now v2.
+It is a breaking ABI change, so a fresh deployment is required (`npm run deploy:escrow`, then update `PIPE_ESCROW_ADDRESS`).
+
+```solidity
+constructor(address pipeToken, uint256 timeoutSeconds, address verifier)
+function fund(string pipelineId, string[] agentIds, address[] wallets, uint256[] fees) external
+function releasePayment(string pipelineId, string agentId, bytes32 attestationHash) external   // onlyVerifier
+function claimTimeout(string pipelineId) external
+function getPayee(string pipelineId, string agentId) view returns (address wallet, uint256 amount, bool paid, bytes32 attestationHash)
+```
+
+What changed and why:
+
+- `releasePayment` is restricted to the immutable `verifier` and needs a non-zero `attestationHash`. v1 let anyone release and referenced no attestation.
+- Payees are keyed by `agentId` rather than by wallet, so several agents can share one wallet (the built-in agents do) and every payment maps to a blueprint role.
+- The plumber routing fee is a normal payee (`plumber-01`).
+- Release is refused after the timeout, and each agent can be paid once.
+- The hash recorded on-chain is the attestation `outputHash` for agents and the evidence `bundleHash` for the plumber.
+
+Trust boundary: the contract cannot read HCS. The `verifier` key is trusted to release only after `agents/shared/scripts/settlement-engine.js`
+has rebuilt the evidence bundle from the Mirror Node and verified it. A compromised verifier can release funds early, but only to wallets fixed at `fund()` time.
+`ESCROW_VERIFIER_ADDRESS` selects the verifier at deploy time (default: the deployer). Use a dedicated key outside a demo.
+
+Tests: `npm run test:contracts` (hardhat network, test-only mock token in `contracts/test/MockPipeToken.sol`).
+
+---
+
+## PipeEscrow.sol (pre-ETHGlobal design, kept for history)
 
 ### Purpose
 

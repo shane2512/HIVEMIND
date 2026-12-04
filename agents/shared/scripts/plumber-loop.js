@@ -93,6 +93,12 @@ async function handlePipelineComplete(msg, state) {
     return;
   }
 
+  // With an escrow deployed, reputation is minted by the settlement agent, per pipeline template, after verified settlement.
+  // The original per-pipelineId count here can never exceed 1 (see docs/AUDIT_NOTE.md, finding 5).
+  if (process.env.PIPE_ESCROW_ADDRESS && String(process.env.PIPE_ESCROW_ADDRESS).trim()) {
+    return;
+  }
+
   const threshold = Number(process.env.PLUMBER_NFT_MINT_THRESHOLD || 10);
   const current = Number(state.completionCounts[pipelineId] || 0) + 1;
   state.completionCounts[pipelineId] = current;

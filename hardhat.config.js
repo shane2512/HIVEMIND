@@ -15,6 +15,9 @@ module.exports = {
       }
     }
   },
+  paths: {
+    tests: "./contracts/hardhat-tests"
+  },
   networks: {
     hedera_testnet: {
       url: rpcUrl,

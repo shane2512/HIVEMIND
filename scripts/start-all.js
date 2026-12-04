@@ -13,6 +13,13 @@ const AGENTS = [
   { name: 'report-publisher', file: 'agents/report-publisher/index.js' }
 ];
 
+// The settlement agent needs a deployed escrow (npm run deploy:escrow) and the escrow verifier key.
+if (process.env.PIPE_ESCROW_ADDRESS && String(process.env.PIPE_ESCROW_ADDRESS).trim()) {
+  AGENTS.push({ name: 'settlement', file: 'agents/settlement/index.js' });
+} else {
+  process.stdout.write('[runner] PIPE_ESCROW_ADDRESS not set: settlement agent not started (no PIPE will be paid).\n');
+}
+
 const children = [];
 
 function pipeWithPrefix(stream, prefix, writer) {
@@ -95,4 +102,4 @@ for (const agent of AGENTS) {
 }
 startUi();
 
-process.stdout.write('[runner] Started 7 agents + UI. Press Ctrl+C to stop all.\n');
+process.stdout.write(`[runner] Started ${AGENTS.length} agents + UI. Press Ctrl+C to stop all.\n`);

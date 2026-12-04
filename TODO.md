@@ -37,14 +37,17 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [ ] Mirror Node verification of published evidence on testnet
 
 ## PIPE settlement and escrow
-- [ ] Contract change: verifier-only release bound to an attestation hash
-- [ ] Contract tests (hardhat)
-- [ ] Settlement loop: fund, verify, release, timeout
-- [ ] Duplicate completion idempotency tests
+- [x] Contract change: verifier-only release bound to an attestation hash, agentId payees (`contracts/PipeEscrow.sol`)
+- [x] Contract tests, 12 passing on the hardhat network (`contracts/hardhat-tests/PipeEscrow.test.js`, `npm run test:contracts`)
+- [x] Settlement decision logic and engine with fake-escrow tests: fund once, verify then release, partial, timeout refund, failed run, outage (`tests/settlement.test.mjs`)
+- [x] Duplicate completion idempotency tests (engine and contract)
+- [x] `PIPELINE_COMPLETE` no longer claims settlement it did not perform (real `allAttestationsVerified`, `totalPipeSettled: 0.000`)
+- [ ] Settlement agent run against a real testnet escrow (needs `.env`, PIPE token, funded and associated accounts)
 - [ ] Testnet escrow deployed, address recorded
 
 ## Pipeline NFT or reputation
-- [ ] Reputation counted per pipeline template and minted with evidence hash
+- [x] Reputation counted per pipeline template, minted with the evidence hash (engine + unit test with injected minter)
+- [ ] Reputation NFT minted on testnet
 
 ## Dashboard telemetry
 - [ ] Lifecycle status per agent

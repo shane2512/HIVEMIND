@@ -40,6 +40,20 @@ function manifestPayloads() {
       }
     },
     {
+      senderId: 'settlement-01',
+      payload: {
+        agentId: 'settlement-01',
+        agentType: 'COORDINATOR',
+        inputType: 'EvidenceBundle',
+        outputType: 'SettlementRecord',
+        description: 'Verifies evidence bundles against HCS and releases PIPE escrow payments bound to attestation hashes',
+        pricePerTask: '0',
+        tokenId,
+        walletId,
+        version: 1
+      }
+    },
+    {
       senderId: 'wallet-analyst-01',
       payload: {
         agentId: 'wallet-analyst-01',
@@ -130,7 +144,7 @@ async function publishAllManifests() {
     await publishToHCS(process.env.HCS_REGISTRY_TOPIC, message);
   }
 
-  console.log('Published 7 AGENT_MANIFEST messages to HCS_REGISTRY_TOPIC');
+  console.log(`Published ${manifests.length} AGENT_MANIFEST messages to HCS_REGISTRY_TOPIC`);
 }
 
 if (require.main === module) {

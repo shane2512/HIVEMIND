@@ -53,6 +53,7 @@ export function attestation(seq, offsetMs, agentId, { pipelineId = PIPELINE_ID, 
 }
 
 export function fullPipeline(options = {}) {
+  const pid = options.pipelineId || PIPELINE_ID;
   const taskMessages = [
     wrap(10, 0, 'TASK_BUNDLE', 'watcher-01', {
       taskId: TASK_ID,
@@ -62,7 +63,7 @@ export function fullPipeline(options = {}) {
       maxBudget: '0.020'
     }),
     wrap(11, 5000, 'PIPELINE_BLUEPRINT', 'plumber-01', {
-      pipelineId: PIPELINE_ID,
+      pipelineId: pid,
       taskId: TASK_ID,
       planner: { mode: 'deterministic', provider: 'local' },
       stages: STAGES,
@@ -73,15 +74,15 @@ export function fullPipeline(options = {}) {
   ];
   const legacy = Boolean(options.legacy);
   const attestationMessages = [
-    attestation(20, 20000, 'wallet-analyst-01', { legacy }),
-    attestation(21, 21000, 'sentiment-01', { legacy }),
-    attestation(22, 22000, 'liquidity-01', { legacy }),
-    attestation(23, 30000, 'risk-scorer-01', { legacy }),
-    attestation(24, 40000, 'report-publisher-01', { legacy })
+    attestation(20, 20000, 'wallet-analyst-01', { legacy, pipelineId: pid }),
+    attestation(21, 21000, 'sentiment-01', { legacy, pipelineId: pid }),
+    attestation(22, 22000, 'liquidity-01', { legacy, pipelineId: pid }),
+    attestation(23, 30000, 'risk-scorer-01', { legacy, pipelineId: pid }),
+    attestation(24, 40000, 'report-publisher-01', { legacy, pipelineId: pid })
   ];
   const reportMessages = [
     wrap(30, 39000, 'HIVE_REPORT', 'report-publisher-01', {
-      reportId: 'report-test-1', pipelineId: PIPELINE_ID, tokenId: '0.0.9000', riskScore: options.reportRiskScore ?? 78, riskLabel: 'HIGH', summary: 'test report'
+      reportId: 'report-test-1', pipelineId: pid, tokenId: '0.0.9000', riskScore: options.reportRiskScore ?? 78, riskLabel: 'HIGH', summary: 'test report'
     })
   ];
   return { taskMessages, attestationMessages, reportMessages };

@@ -1,47 +1,29 @@
 require('dotenv').config();
-const { ethers } = require('ethers');
-const { getWallet } = require('../evm-client');
-const { hederaIdToEvmAddress } = require('../hedera-id');
+const { createEscrowClient } = require('../escrow-client');
+const { loadModule } = require('../core-loader');
 
-const ESCROW_ABI = [
-  'function releasePayment(string pipelineId, address agentWallet) external'
-];
-
-function maybeToAddress(idOrAddress) {
-  if (String(idOrAddress).startsWith('0.0.')) {
-    return hederaIdToEvmAddress(idOrAddress);
+// Manual release for operators. The contract only accepts the configured verifier key, and the attestation hash is mandatory.
+async function releaseEscrowPayment(pipelineId, agentId, attestationHash) {
+  if (!pipelineId || !agentId || !attestationHash) {
+    throw new Error('pipelineId, agentId and attestationHash are required');
   }
-  return idOrAddress;
-}
-
-async function releaseEscrowPayment(pipelineId, agentWallet) {
-  if (!process.env.PIPE_ESCROW_ADDRESS) {
-    throw new Error('PIPE_ESCROW_ADDRESS is not set');
-  }
-  if (!pipelineId || !agentWallet) {
-    throw new Error('pipelineId and agentWallet are required');
-  }
-
-  const wallet = getWallet();
-  const escrow = new ethers.Contract(process.env.PIPE_ESCROW_ADDRESS, ESCROW_ABI, wallet);
-  const tx = await escrow.releasePayment(pipelineId, maybeToAddress(agentWallet));
-  const receipt = await tx.wait();
-  console.log(`Escrow payment released: ${receipt.hash}`);
-  return receipt;
+  const canonical = await loadModule('canonical');
+  const client = createEscrowClient();
+  const out = await client.release(pipelineId, agentId, canonical.hashToBytes32(attestationHash));
+  console.log(`Escrow payment released: ${out.txHash}`);
+  return out;
 }
 
 if (require.main === module) {
   (async () => {
     try {
       const args = process.argv.slice(2);
-      const pipelineIdx = args.indexOf('--pipeline-id');
-      const agentIdx = args.indexOf('--agent');
-      if (pipelineIdx === -1 || agentIdx === -1) {
-        console.error('Usage: node escrow-release.js --pipeline-id PIPELINE_ID --agent AGENT_WALLET');
+      const get = (flag) => (args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined);
+      if (!get('--pipeline-id') || !get('--agent-id') || !get('--attestation-hash')) {
+        console.error('Usage: node escrow-release.js --pipeline-id ID --agent-id AGENT_ID --attestation-hash sha256:<hex>');
         process.exit(1);
       }
-
-      await releaseEscrowPayment(args[pipelineIdx + 1], args[agentIdx + 1]);
+      await releaseEscrowPayment(get('--pipeline-id'), get('--agent-id'), get('--attestation-hash'));
       process.exit(0);
     } catch (err) {
       console.error(err.message);
@@ -50,6 +32,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = {
-  releaseEscrowPayment
-};
+module.exports = { releaseEscrowPayment };
