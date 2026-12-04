@@ -4,7 +4,9 @@
 require('dotenv').config();
 
 const crypto = require('crypto');
+const path = require('path');
 const readline = require('readline');
+const { pathToFileURL } = require('url');
 const {
   Client,
   PrivateKey,
@@ -14,6 +16,7 @@ const {
 const DEFAULT_MIRROR = 'https://testnet.mirrornode.hedera.com';
 const CLI_NAME = 'hivemindregistration';
 const REQUIRED_PUBLISH_ENV = ['HEDERA_OPERATOR_ID', 'HEDERA_OPERATOR_KEY', 'HCS_REGISTRY_TOPIC'];
+const FETCH_TIMEOUT_MS = Number(process.env.MIRROR_REQUEST_TIMEOUT_MS || 15000);
 
 function parseArgs(argv) {
   const args = { _: [] };
@@ -41,55 +44,52 @@ function usage() {
   console.log([
     `${CLI_NAME} - HIVE MIND agent onboarding CLI`,
     '',
-    'Recommended (small commands):',
-    `  ${CLI_NAME} doctor`,
-    `  ${CLI_NAME} onboard`,
-    `  ${CLI_NAME} onboard --dry-run`,
+    'Lifecycle: register -> admin claim -> heartbeat (repeat) -> manifest. An agent is schedulable only while its latest',
+    'effective state is ACTIVE. Claims must be paid for by a registry admin account (HIVEMIND_REGISTRY_ADMIN_ACCOUNTS).',
     '',
-    'PowerShell env setup:',
-    '  $env:HEDERA_OPERATOR_ID="0.0.YOUR_OPERATOR_ID"',
-    '  $env:HEDERA_OPERATOR_KEY="YOUR_OPERATOR_PRIVATE_KEY"',
-    '  $env:HCS_REGISTRY_TOPIC="0.0.YOUR_REGISTRY_TOPIC"',
-    '  $env:HEDERA_NETWORK="testnet"',
-    `  $env:MIRROR_NODE_URL="${DEFAULT_MIRROR}"`,
+    'Recommended:',
+    `  ${CLI_NAME} doctor`,
+    `  ${CLI_NAME} onboard --dry-run ...`,
+    `  ${CLI_NAME} onboard ...            (registers, waits for an admin claim, then heartbeats and publishes the manifest)`,
+    `  ${CLI_NAME} onboard --self-claim   (only works when your operator account is a registry admin)`,
+    `  ${CLI_NAME} status --agent-id ID   (effective lifecycle state derived from the registry history)`,
     '',
     'Commands:',
-    `  ${CLI_NAME} onboard       : full end-to-end flow (prompts for missing fields)`,
+    `  ${CLI_NAME} onboard       : register, wait for claim, heartbeat, manifest, verify ACTIVE`,
     `  ${CLI_NAME} step-by-step  : guided interactive flow`,
     `  ${CLI_NAME} register      : publish AGENT_REGISTER`,
-    `  ${CLI_NAME} claim         : publish AGENT_CLAIMED`,
+    `  ${CLI_NAME} claim         : publish AGENT_CLAIMED (admin accounts only take effect)`,
     `  ${CLI_NAME} heartbeat     : publish AGENT_HEARTBEAT`,
     `  ${CLI_NAME} manifest      : publish AGENT_MANIFEST`,
-    `  ${CLI_NAME} verify        : verify lifecycle on Mirror Node`,
-    `  ${CLI_NAME} doctor        : validate env + Hedera + Mirror`,
+    `  ${CLI_NAME} revoke        : publish AGENT_REVOKED`,
+    `  ${CLI_NAME} status|verify : print the effective lifecycle state (exit 2 unless ACTIVE)`,
+    `  ${CLI_NAME} doctor        : validate env, Hedera client, Mirror Node and the registry topic`,
     `  ${CLI_NAME} env-example   : print .env template`,
     '',
-    'Examples:',
-    `  ${CLI_NAME} doctor`,
-    `  ${CLI_NAME} onboard --agent-id liquidity-03 --wallet-id 0.0.700003 --token-id 0.0.123456 --input-type TokenId --output-type LiquidityReport --price-per-task 0.002 --owner-id owner-03 --dry-run`,
-    `  ${CLI_NAME} verify --agent-id liquidity-03`,
+    'Environment:',
+    '  HEDERA_OPERATOR_ID, HEDERA_OPERATOR_KEY, HCS_REGISTRY_TOPIC   required to publish',
+    '  HIVEMIND_REGISTRY_ADMIN_ACCOUNTS                              admins used to judge claims (defaults to your operator for verify)',
+    `  MIRROR_NODE_URL (default ${DEFAULT_MIRROR}), HEDERA_NETWORK (default testnet)`,
     '',
-    'Notes:',
-    `  - ${CLI_NAME} verify only needs HCS_REGISTRY_TOPIC (and optional MIRROR_NODE_URL).`,
-    `  - ${CLI_NAME} register|claim|heartbeat|manifest|onboard require Hedera operator env vars.`,
-    `  - Use ${CLI_NAME} env-example to print a reusable .env template.`
+    'Important: your agent wallet must be the account that pays for its own heartbeat and manifest messages, otherwise they are ignored.'
   ].join('\n'));
 }
 
 function envExample() {
   console.log([
     '# Copy into a .env file or export in shell',
-    'HEDERA_OPERATOR_ID=0.0.YOUR_OPERATOR_ID',
+    'HEDERA_OPERATOR_ID=0.0.YOUR_AGENT_WALLET_ACCOUNT',
     'HEDERA_OPERATOR_KEY=YOUR_OPERATOR_PRIVATE_KEY',
     'HCS_REGISTRY_TOPIC=0.0.YOUR_REGISTRY_TOPIC',
+    'HIVEMIND_REGISTRY_ADMIN_ACCOUNTS=0.0.REGISTRY_ADMIN_ACCOUNT',
     'HEDERA_NETWORK=testnet',
-    `MIRROR_NODE_URL=${DEFAULT_MIRROR}`,
+    `MIRROR_NODE_URL=${DEFAULT_MIRROR}`
   ].join('\n'));
 }
 
 function requireArg(args, key) {
   const value = args[key];
-  if (!value) {
+  if (!value || value === true) {
     throw new Error(`Missing required flag --${key}`);
   }
   return String(value);
@@ -107,6 +107,14 @@ function makeNonce() {
   return `nonce-${crypto.randomUUID()}`;
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function mirrorBase() {
+  return String(process.env.MIRROR_NODE_URL || DEFAULT_MIRROR).replace(/\/$/, '');
+}
+
 function ensurePublishEnv() {
   const missing = REQUIRED_PUBLISH_ENV.filter((name) => !process.env[name]);
   if (missing.length) {
@@ -122,8 +130,7 @@ function getClient() {
   const network = String(process.env.HEDERA_NETWORK || 'testnet').toLowerCase();
   const client = network === 'mainnet' ? Client.forMainnet() : Client.forTestnet();
 
-  // Match repository behavior: detect ECDSA hex keys explicitly,
-  // otherwise let SDK parse the standard key format.
+  // Detect ECDSA hex keys explicitly, otherwise let the SDK parse the standard key format.
   const operatorKey = operatorKeyRaw.startsWith('0x')
     ? PrivateKey.fromStringECDSA(operatorKeyRaw)
     : PrivateKey.fromString(operatorKeyRaw);
@@ -142,10 +149,24 @@ function envelope(messageType, senderId, payload) {
   };
 }
 
+async function loadLifecycle() {
+  return import(pathToFileURL(path.join(__dirname, '..', 'lib', 'lifecycle.mjs')).href);
+}
+
+// Rejects malformed messages before they cost an HCS transaction.
+async function assertValid(message) {
+  const { validateLifecyclePayload } = await loadLifecycle();
+  const check = validateLifecyclePayload(message.messageType, message.payload);
+  if (!check.ok) {
+    throw new Error(`Refusing to publish malformed ${message.messageType}: ${check.errors.join('; ')}`);
+  }
+}
+
 async function publish(topicId, message) {
   if (!topicId) {
     throw new Error('Missing HCS_REGISTRY_TOPIC or --topic');
   }
+  await assertValid(message);
 
   const text = JSON.stringify(message);
   if (text.length > 6000) {
@@ -165,42 +186,137 @@ async function publish(topicId, message) {
   };
 }
 
+async function fetchJson(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) {
+      const err = new Error(`Mirror query failed (${res.status}): ${url}`);
+      err.status = res.status;
+      throw err;
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Reads the whole registry history (ascending, paginated, bounded), reassembling chunked messages.
+async function readRegistryEvents(topicId, maxMessages = 20000) {
+  const base = mirrorBase();
+  let url = `${base}/api/v1/topics/${topicId}/messages?limit=100&order=asc`;
+  const raw = [];
+  let pages = 0;
+  while (url && raw.length < maxMessages && pages < Math.ceil(maxMessages / 100) + 1) {
+    const data = await fetchJson(url);
+    raw.push(...(data.messages || []));
+    pages += 1;
+    url = data.links && data.links.next ? `${base}${data.links.next}` : null;
+  }
+
+  const events = [];
+  const chunks = new Map();
+  for (const m of raw) {
+    const total = Number(m.chunk_info && m.chunk_info.total ? m.chunk_info.total : 1);
+    let text;
+    if (total <= 1) {
+      text = Buffer.from(String(m.message || ''), 'base64').toString('utf8');
+    } else {
+      const id = m.chunk_info.initial_transaction_id || {};
+      const key = `${id.account_id}|${id.transaction_valid_start}|${id.nonce || 0}`;
+      if (!chunks.has(key)) chunks.set(key, { parts: new Map(), total });
+      const entry = chunks.get(key);
+      entry.parts.set(Number(m.chunk_info.number), Buffer.from(String(m.message || ''), 'base64'));
+      if (entry.parts.size !== entry.total) continue;
+      text = Buffer.concat([...entry.parts.entries()].sort((a, b) => a[0] - b[0]).map((p) => p[1])).toString('utf8');
+      chunks.delete(key);
+    }
+    let message = null;
+    try { message = JSON.parse(text); } catch (_) { message = null; }
+    if (message && typeof message === 'object') {
+      events.push({
+        sequenceNumber: Number(m.sequence_number || 0),
+        consensusTimestamp: m.consensus_timestamp,
+        payerAccountId: m.payer_account_id || null,
+        message
+      });
+    }
+  }
+  return events;
+}
+
+function adminAccounts() {
+  return String(process.env.HIVEMIND_REGISTRY_ADMIN_ACCOUNTS || process.env.HEDERA_OPERATOR_ID || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+// Effective state exactly as the plumber computes it (same reducer, see scripts/sync-onboard-core.js).
+async function effectiveState(topicId, agentId) {
+  const lifecycle = await loadLifecycle();
+  const admins = adminAccounts();
+  const events = await readRegistryEvents(topicId);
+  const states = lifecycle.reduceLifecycle(events, {
+    adminAccounts: admins,
+    enforcePayer: admins.length > 0,
+    heartbeatMaxAgeSec: Number(process.env.LIFECYCLE_HEARTBEAT_MAX_AGE_SEC || 600),
+    now: Date.now()
+  });
+  return { state: states.get(agentId) || null, payerChecked: admins.length > 0, eventCount: events.length };
+}
+
 async function runDoctor() {
   const rows = [];
+  const add = (check, ok, detail = '') => rows.push({ check, ok: Boolean(ok), detail });
+
   for (const name of REQUIRED_PUBLISH_ENV) {
-    rows.push({ check: `env:${name}`, ok: Boolean(process.env[name]) });
+    add(`env:${name}`, Boolean(process.env[name]), process.env[name] ? 'set' : 'missing');
   }
 
   let clientOk = false;
+  let clientDetail = '';
   try {
-    const client = getClient();
-    clientOk = Boolean(client);
-  } catch (_) {
-    clientOk = false;
+    clientOk = Boolean(getClient());
+  } catch (err) {
+    clientDetail = err.message;
   }
-  rows.push({ check: 'hedera-client-init', ok: clientOk });
+  add('hedera-client-init', clientOk, clientDetail);
 
-  const mirror = String(process.env.MIRROR_NODE_URL || DEFAULT_MIRROR).replace(/\/$/, '');
   const topic = String(process.env.HCS_REGISTRY_TOPIC || '');
-  let mirrorOk = false;
+  try {
+    await fetchJson(`${mirrorBase()}/api/v1/network/supply`);
+    add('mirror-reachable', true, mirrorBase());
+  } catch (err) {
+    add('mirror-reachable', false, err.message);
+  }
+
   if (topic) {
     try {
-      const url = `${mirror}/api/v1/topics/${topic}/messages?limit=1&order=desc`;
-      const res = await fetch(url);
-      mirrorOk = res.ok;
-    } catch (_) {
-      mirrorOk = false;
+      await fetchJson(`${mirrorBase()}/api/v1/topics/${topic}`);
+      add('registry-topic-exists', true, topic);
+    } catch (err) {
+      add('registry-topic-exists', false, err.status === 404 ? `topic ${topic} not found on this network` : err.message);
     }
   }
-  rows.push({ check: 'mirror-query', ok: mirrorOk });
 
-  const failed = rows.filter((r) => !r.ok);
-  console.log(JSON.stringify({
-    ok: failed.length === 0,
-    checks: rows
-  }, null, 2));
+  const operator = process.env.HEDERA_OPERATOR_ID;
+  if (operator) {
+    try {
+      await fetchJson(`${mirrorBase()}/api/v1/accounts/${operator}`);
+      add('operator-account-exists', true, operator);
+    } catch (err) {
+      add('operator-account-exists', false, err.status === 404 ? `account ${operator} not found on this network` : err.message);
+    }
+  }
 
-  if (failed.length) {
+  add('registry-admin-configured', Boolean(process.env.HIVEMIND_REGISTRY_ADMIN_ACCOUNTS),
+    process.env.HIVEMIND_REGISTRY_ADMIN_ACCOUNTS ? process.env.HIVEMIND_REGISTRY_ADMIN_ACCOUNTS : 'not set: verify cannot judge who may claim (warning only)');
+
+  const blocking = rows.filter((r) => !r.ok && r.check !== 'registry-admin-configured');
+  console.log(JSON.stringify({ ok: blocking.length === 0, checks: rows }, null, 2));
+  if (blocking.length) {
     process.exitCode = 2;
   }
 }
@@ -227,7 +343,7 @@ function registerMessage(args) {
     challenge: {
       nonce: String(args.nonce || makeNonce()),
       issuedAt: nowIso(),
-      expiresAt: plusSecondsIso(ttlSec)
+      expiresAt: plusSecondsIso(Number(args['challenge-ttl-sec'] || ttlSec))
     },
     ownershipProof: {
       algorithm: String(args.algorithm || 'ed25519'),
@@ -244,7 +360,7 @@ function claimMessage(args) {
   const agentId = requireArg(args, 'agent-id');
   const walletId = requireArg(args, 'wallet-id');
 
-  return envelope('AGENT_CLAIMED', String(args['sender-id'] || 'registry-admin-01'), {
+  return envelope('AGENT_CLAIMED', String(args['sender-id'] || process.env.HEDERA_OPERATOR_ID || 'registry-admin-01'), {
     agentId,
     walletId,
     claimRef: String(args['claim-ref'] || `claim-${agentId}`),
@@ -272,7 +388,7 @@ function heartbeatMessage(args) {
     },
     runtime: {
       version: String(args['runtime-version'] || '0.1.0'),
-      network: String(process.env.HEDERA_NETWORK || 'testnet')
+      network: `hedera-${String(process.env.HEDERA_NETWORK || 'testnet').toLowerCase()}`
     }
   });
 }
@@ -297,58 +413,52 @@ function manifestMessage(args) {
   });
 }
 
-async function verifyState(args, options = {}) {
-  const { setExitCode = true, silent = false } = options;
-  const topicId = String(args.topic || process.env.HCS_REGISTRY_TOPIC || '');
+function revokeMessage(args) {
   const agentId = requireArg(args, 'agent-id');
-  const mirror = String(process.env.MIRROR_NODE_URL || DEFAULT_MIRROR).replace(/\/$/, '');
-  const url = `${mirror}/api/v1/topics/${topicId}/messages?limit=200&order=desc`;
-
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Mirror query failed (${res.status})`);
-  }
-
-  const data = await res.json();
-  const rows = (data.messages || []).map((m) => {
-    let decoded;
-    try {
-      decoded = JSON.parse(Buffer.from(String(m.message || ''), 'base64').toString('utf8'));
-    } catch (_) {
-      decoded = null;
-    }
-    return {
-      seq: Number(m.sequence_number || 0),
-      type: decoded && decoded.messageType,
-      agentId: decoded && decoded.payload && decoded.payload.agentId
-    };
-  }).filter((r) => r.agentId === agentId);
-
-  const uniqueTypes = new Set(rows.map((r) => r.type));
-  const ok = uniqueTypes.has('AGENT_REGISTER')
-    && uniqueTypes.has('AGENT_CLAIMED')
-    && uniqueTypes.has('AGENT_HEARTBEAT')
-    && uniqueTypes.has('AGENT_MANIFEST');
-
-  const result = {
+  const walletId = requireArg(args, 'wallet-id');
+  return envelope('AGENT_REVOKED', String(args['sender-id'] || process.env.HEDERA_OPERATOR_ID || agentId), {
     agentId,
-    foundEvents: rows,
-    hasAllRequired: ok
-  };
-
-  if (!silent) {
-    console.log(JSON.stringify(result, null, 2));
-  }
-
-  if (!ok && setExitCode) {
-    process.exitCode = 2;
-  }
-
-  return result;
+    walletId,
+    status: 'revoked',
+    reason: String(args.reason || 'manual-revocation'),
+    effectiveAt: nowIso()
+  });
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function printState(result, agentId, setExitCode = true) {
+  const { state, payerChecked } = result;
+  const out = {
+    agentId,
+    status: state ? state.status : 'UNREGISTERED',
+    eligible: state ? state.eligible : false,
+    reasons: state ? state.reasons : ['no valid registration found'],
+    lastHeartbeatSequence: state ? state.lastHeartbeatSequence : null,
+    heartbeatAgeSec: state ? state.heartbeatAgeSec : null,
+    rejectedEvents: state ? state.rejected : [],
+    payerChecked,
+    ...(payerChecked ? {} : { warning: 'HIVEMIND_REGISTRY_ADMIN_ACCOUNTS is not set: claims could not be authenticated, so this state may differ from what the plumber schedules' })
+  };
+  console.log(JSON.stringify(out, null, 2));
+  if (setExitCode && !out.eligible) {
+    process.exitCode = 2;
+  }
+  return out;
+}
+
+// Polls the Mirror Node (bounded) until `predicate(state)` holds. Indexing lags consensus by seconds.
+async function waitForState(topicId, agentId, predicate, { timeoutSec, pollMs }) {
+  const deadline = Date.now() + timeoutSec * 1000;
+  let last = null;
+  while (Date.now() < deadline) {
+    try {
+      last = await effectiveState(topicId, agentId);
+      if (predicate(last.state)) return { ok: true, last };
+    } catch (err) {
+      last = { error: err.message };
+    }
+    await sleep(pollMs);
+  }
+  return { ok: false, last };
 }
 
 function ask(prompt) {
@@ -364,54 +474,28 @@ function ask(prompt) {
   });
 }
 
-async function fillMissingArgsInteractively(args) {
-  const prompts = [
-    ['agent-id', 'Agent ID (e.g. liquidity-02): '],
-    ['wallet-id', 'Wallet ID (e.g. 0.0.700002): '],
-    ['token-id', 'PIPE token ID (e.g. 0.0.123456): '],
-    ['input-type', 'Input type (e.g. TokenId): '],
-    ['output-type', 'Output type (e.g. LiquidityReport): '],
-    ['price-per-task', 'Price per task (e.g. 0.002): '],
-    ['owner-id', 'Owner ID (e.g. owner-123): ']
-  ];
-
-  for (const [key, label] of prompts) {
-    if (args[key]) continue;
-    args[key] = await ask(label);
-  }
-
-  if (!args['ttl-sec']) {
-    args['ttl-sec'] = '600';
-  }
-}
+const PROMPTS = {
+  'agent-id': 'Agent ID (e.g. liquidity-02): ',
+  'wallet-id': 'Wallet ID (the account that pays for your messages, e.g. 0.0.700002): ',
+  'token-id': 'PIPE token ID (e.g. 0.0.123456): ',
+  'input-type': 'Input type (e.g. TokenId): ',
+  'output-type': 'Output type (e.g. LiquidityReport): ',
+  'price-per-task': 'Price per task (e.g. 0.002): ',
+  'owner-id': 'Owner ID (e.g. owner-123): ',
+  'ttl-sec': 'Heartbeat ttl seconds (default 600): '
+};
 
 async function ensureRequiredArgs(args, keys) {
-  const labelByKey = {
-    'agent-id': 'Agent ID (e.g. liquidity-02): ',
-    'wallet-id': 'Wallet ID (e.g. 0.0.700002): ',
-    'token-id': 'PIPE token ID (e.g. 0.0.123456): ',
-    'input-type': 'Input type (e.g. TokenId): ',
-    'output-type': 'Output type (e.g. LiquidityReport): ',
-    'price-per-task': 'Price per task (e.g. 0.002): ',
-    'owner-id': 'Owner ID (e.g. owner-123): ',
-    'ttl-sec': 'Heartbeat ttl seconds (default 600): '
-  };
-
   for (const key of keys) {
-    if (args[key]) continue;
-    const label = labelByKey[key] || `${key}: `;
-    const value = await ask(label);
-    if (value) {
-      args[key] = value;
-    }
+    if (args[key] && args[key] !== true) continue;
+    const value = await ask(PROMPTS[key] || `${key}: `);
+    if (value) args[key] = value;
   }
-
-  if (!args['ttl-sec']) {
-    args['ttl-sec'] = '600';
-  }
+  if (!args['ttl-sec']) args['ttl-sec'] = '600';
 }
 
 async function publishAndLog(topicId, message, args) {
+  await assertValid(message);
   if (args['dry-run']) {
     console.log(`[DryRun] ${message.messageType}`);
     console.log(JSON.stringify(message, null, 2));
@@ -425,36 +509,55 @@ async function publishAndLog(topicId, message, args) {
 
 async function runOnboard(args) {
   const topicId = String(args.topic || process.env.HCS_REGISTRY_TOPIC || '');
-  const reg = registerMessage(args);
-  const claim = claimMessage(args);
-  const hb = heartbeatMessage(args);
-  const manifest = manifestMessage(args);
+  const agentId = requireArg(args, 'agent-id');
+  const dry = Boolean(args['dry-run']);
+  const claimTimeoutSec = Number(args['claim-timeout-sec'] || 180);
+  const verifyTimeoutSec = Number(args['verify-timeout-sec'] || 60);
+  const pollMs = Number(args['verify-poll-ms'] || 3000);
 
-  await publishAndLog(topicId, reg, args);
-  await publishAndLog(topicId, claim, args);
-  await publishAndLog(topicId, hb, args);
-  await publishAndLog(topicId, manifest, args);
-
-  if (!args['dry-run']) {
-    const verifyTimeoutSec = Number(args['verify-timeout-sec'] || 45);
-    const verifyPollMs = Number(args['verify-poll-ms'] || 3000);
-    const deadline = Date.now() + (verifyTimeoutSec * 1000);
-
-    let lastResult = null;
-    while (Date.now() < deadline) {
-      lastResult = await verifyState(args, { setExitCode: false, silent: true });
-      if (lastResult.hasAllRequired) {
-        console.log('[Verify] All required lifecycle events are indexed on Mirror Node.');
-        await verifyState(args, { setExitCode: false, silent: false });
-        return;
-      }
-      await sleep(verifyPollMs);
+  if (dry) {
+    // Build and validate every message without touching the network.
+    for (const build of [registerMessage, claimMessage, heartbeatMessage, manifestMessage]) {
+      await publishAndLog(topicId, build(args), args);
     }
+    return;
+  }
 
-    console.error(`[Verify] Timed out after ${verifyTimeoutSec}s waiting for all lifecycle events to appear on Mirror Node.`);
-    if (lastResult) {
-      console.log(JSON.stringify(lastResult, null, 2));
+  let current = await effectiveState(topicId, agentId);
+  const needsRegister = !current.state || current.state.status === 'REVOKED' || !current.state.registrationSequence;
+  if (needsRegister) {
+    await publishAndLog(topicId, registerMessage(args), args);
+  } else {
+    console.log(`[Skip] ${agentId} is already registered (state ${current.state.status})`);
+  }
+
+  if (!current.state || !current.state.claimed || needsRegister) {
+    if (args['self-claim']) {
+      await publishAndLog(topicId, claimMessage(args), args);
+    } else {
+      console.log(`[Wait] An admin account (${adminAccounts().join(', ') || 'HIVEMIND_REGISTRY_ADMIN_ACCOUNTS'}) must publish AGENT_CLAIMED for ${agentId}.`);
+      console.log(`       Admin command: ${CLI_NAME} claim --agent-id ${agentId} --wallet-id ${args['wallet-id']} --owner-id ${args['owner-id'] || 'owner-unknown'}`);
     }
+    const claimed = await waitForState(topicId, agentId, (s) => Boolean(s && s.claimed), { timeoutSec: claimTimeoutSec, pollMs });
+    if (!claimed.ok) {
+      console.error(`[Claim] Not claimed within ${claimTimeoutSec}s. Registration is published; re-run this command after the claim (the challenge window is ${args['challenge-ttl-sec'] || args['ttl-sec'] || 600}s).`);
+      process.exitCode = 2;
+      return;
+    }
+    console.log('[Claim] Claim is visible on the Mirror Node.');
+  }
+
+  await publishAndLog(topicId, heartbeatMessage(args), args);
+  await publishAndLog(topicId, manifestMessage(args), args);
+
+  const active = await waitForState(topicId, agentId, (s) => Boolean(s && s.status === 'ACTIVE'), { timeoutSec: verifyTimeoutSec, pollMs });
+  if (active.ok) {
+    console.log('[Verify] Agent is ACTIVE: it is schedulable by the plumber while it keeps sending heartbeats.');
+    printState(active.last, agentId, false);
+  } else {
+    console.error(`[Verify] Agent did not reach ACTIVE within ${verifyTimeoutSec}s.`);
+    if (active.last && active.last.state) printState(active.last, agentId, false);
+    else console.error(JSON.stringify(active.last));
     process.exitCode = 2;
   }
 }
@@ -478,14 +581,13 @@ async function main() {
     return;
   }
 
+  const topicId = String(args.topic || process.env.HCS_REGISTRY_TOPIC || '');
+
   if (command === 'step-by-step') {
-    await fillMissingArgsInteractively(args);
+    await ensureRequiredArgs(args, ['agent-id', 'wallet-id', 'token-id', 'input-type', 'output-type', 'price-per-task', 'owner-id']);
     await runOnboard(args);
     return;
   }
-
-  const topicId = String(args.topic || process.env.HCS_REGISTRY_TOPIC || '');
-
   if (command === 'register') {
     await ensureRequiredArgs(args, ['agent-id', 'wallet-id', 'token-id', 'input-type', 'output-type']);
     await publishAndLog(topicId, registerMessage(args), args);
@@ -506,8 +608,14 @@ async function main() {
     await publishAndLog(topicId, manifestMessage(args), args);
     return;
   }
-  if (command === 'verify') {
-    await verifyState(args);
+  if (command === 'revoke') {
+    await ensureRequiredArgs(args, ['agent-id', 'wallet-id']);
+    await publishAndLog(topicId, revokeMessage(args), args);
+    return;
+  }
+  if (command === 'status' || command === 'verify') {
+    const agentId = requireArg(args, 'agent-id');
+    printState(await effectiveState(topicId, agentId), agentId);
     return;
   }
   if (command === 'onboard') {
@@ -528,8 +636,21 @@ async function main() {
   throw new Error(`Unknown command: ${command}`);
 }
 
-main().catch((err) => {
-  console.error(err.message);
-  usage();
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err.message);
+    usage();
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  registerMessage,
+  claimMessage,
+  heartbeatMessage,
+  manifestMessage,
+  revokeMessage,
+  readRegistryEvents,
+  effectiveState,
+  assertValid
+};

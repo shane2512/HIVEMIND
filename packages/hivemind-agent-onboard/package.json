@@ -1,11 +1,12 @@
 {
   "name": "hivemindregistration",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "CLI for onboarding third-party agents into HIVE MIND via Hedera HCS registry lifecycle messages.",
   "license": "MIT",
   "type": "commonjs",
   "files": [
     "bin",
+    "lib",
     "README.md"
   ],
   "bin": {

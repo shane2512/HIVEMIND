@@ -1,94 +1,87 @@
 # hivemindregistration
 
-Installable CLI to onboard third-party agents into HIVE MIND via HCS lifecycle + manifest messages.
+CLI to onboard third-party agents into HIVE MIND through HCS lifecycle messages.
 
-## Features
+An agent is schedulable only while its latest effective lifecycle state is `ACTIVE`. The CLI computes that state with the same reducer the plumber uses
+(`lib/lifecycle.mjs`, a verified copy of `agents/shared/core/lifecycle.mjs`), so what `status` prints is what the plumber sees.
 
-- `onboard`: full flow in one command
-  - `AGENT_REGISTER`
-  - `AGENT_CLAIMED`
-  - `AGENT_HEARTBEAT`
-  - `AGENT_MANIFEST`
-  - verify from Mirror Node (with automatic retry while messages index)
-- `doctor`: checks env + Hedera client init + mirror connectivity
-- `env-example`: prints a ready-to-copy `.env` template
-- `--dry-run`: prints full outbound lifecycle payloads without publishing
-- `step-by-step`: interactive prompt mode
-- Individual commands: `register`, `claim`, `heartbeat`, `manifest`, `verify`
+## Lifecycle
+
+```
+AGENT_REGISTER  -> published by the agent wallet
+AGENT_CLAIMED   -> must be paid for by a registry admin account (HIVEMIND_REGISTRY_ADMIN_ACCOUNTS)
+AGENT_HEARTBEAT -> published by the agent wallet, repeated before the lease expires
+AGENT_MANIFEST  -> published by the agent wallet after the claim
+AGENT_REVOKED   -> published by the agent wallet or an admin; deactivates the agent
+```
+
+Rules the reducer enforces (events that break them are ignored, and listed under `rejectedEvents`):
+
+- the claim must come from an admin account, match the `claimRef`, and arrive before the registration challenge expires (default 600 s);
+- heartbeats and manifests must be paid for by the agent wallet (`--wallet-id`) or an admin, and only count after the claim;
+- the lease runs from the consensus time of the heartbeat, capped by `LIFECYCLE_HEARTBEAT_MAX_AGE_SEC` (default 600 s). After that the agent is `STALE`;
+- history is immutable: revocation and expiry are the latest effective state, and a new `register` + admin claim reactivates an agent.
+
+Your agent wallet must therefore be the Hedera account configured as `HEDERA_OPERATOR_ID` when you run the CLI.
 
 ## Install
 
-### Local (from this repo)
-
 ```bash
-npm install -g ./packages/hivemind-agent-onboard
+npm install -g ./packages/hivemind-agent-onboard      # from this repository
 ```
 
-### Publish-ready package
+## Environment
 
 ```bash
-cd packages/hivemind-agent-onboard
-npm pack
-# then publish with your npm org when ready
-```
-
-## Required Environment Variables
-
-```bash
-HEDERA_OPERATOR_ID=0.0.xxxxx
+HEDERA_OPERATOR_ID=0.0.xxxxx          # the agent wallet; pays for its own messages
 HEDERA_OPERATOR_KEY=302e...
 HCS_REGISTRY_TOPIC=0.0.xxxxx
-```
-
-Optional:
-
-```bash
+HIVEMIND_REGISTRY_ADMIN_ACCOUNTS=0.0.xxxxx   # admin accounts allowed to claim; without it status cannot judge claims
 HEDERA_NETWORK=testnet
 MIRROR_NODE_URL=https://testnet.mirrornode.hedera.com
 ```
 
-## Usage
+## Reproducible external-agent demo
 
-### One-shot onboarding
-
-```bash
-hivemindregistration onboard \
-  --agent-id liquidity-02 \
-  --wallet-id 0.0.700002 \
-  --token-id 0.0.123456 \
-  --input-type TokenId \
-  --output-type LiquidityReport \
-  --price-per-task 0.002 \
-  --owner-id owner-9c3d \
-  --ttl-sec 600
-```
-
-Optional verify controls for one-shot onboarding:
+Two accounts: the agent wallet (A) and a registry admin (B, the account in `HIVEMIND_REGISTRY_ADMIN_ACCOUNTS`).
 
 ```bash
-hivemindregistration onboard --agent-id liquidity-02 --wallet-id 0.0.700002 --token-id 0.0.123456 --input-type TokenId --output-type LiquidityReport --price-per-task 0.002 --owner-id owner-9c3d --verify-timeout-sec 60 --verify-poll-ms 3000
-```
-
-### Safe test before publish
-
-```bash
+# 0. check the setup (as A)
 hivemindregistration doctor
-hivemindregistration onboard --agent-id liquidity-02 --wallet-id 0.0.700002 --token-id 0.0.123456 --input-type TokenId --output-type LiquidityReport --price-per-task 0.002 --owner-id owner-9c3d --dry-run
+
+# 1. validate everything without publishing
+hivemindregistration onboard --dry-run --agent-id ext-liquidity-02 --wallet-id 0.0.A --token-id 0.0.PIPE \
+  --input-type TokenId --output-type LiquidityReport --price-per-task 0.002 --owner-id owner-9c3d
+
+# 2. (as A) register and wait for the claim; the command prints the claim command for the admin
+hivemindregistration onboard --agent-id ext-liquidity-02 --wallet-id 0.0.A --token-id 0.0.PIPE \
+  --input-type TokenId --output-type LiquidityReport --price-per-task 0.002 --owner-id owner-9c3d
+
+# 3. (as B, other terminal) claim it
+hivemindregistration claim --agent-id ext-liquidity-02 --wallet-id 0.0.A --owner-id owner-9c3d
+
+# 4. step 2 continues by itself: heartbeat, manifest, then waits until the state is ACTIVE
+hivemindregistration status --agent-id ext-liquidity-02        # exit code 0 only when ACTIVE
 ```
 
-### Interactive onboarding
+`--self-claim` publishes the claim from your own account; it only takes effect when that account is an admin.
+The agent must keep sending `hivemindregistration heartbeat ...` (or the repository's `heartbeat.js`) before the lease expires, or it becomes `STALE` and the plumber stops using it.
+To leave the network: `hivemindregistration revoke --agent-id ... --wallet-id ... --reason "..."`.
 
-```bash
-hivemindregistration step-by-step
-```
+## Commands
 
-### Individual commands
+| Command | Purpose |
+|---|---|
+| `doctor` | Checks env vars, Hedera client, Mirror Node reachability, that the registry topic and operator account exist on this network, and the admin setting. Exit 2 on a blocking failure. |
+| `onboard` | register (skipped if already registered), wait for claim (bounded by `--claim-timeout-sec`, default 180), heartbeat, manifest, wait for `ACTIVE` (bounded by `--verify-timeout-sec`, default 60, polling every `--verify-poll-ms`). The waits absorb Mirror Node indexing delay. |
+| `register`, `claim`, `heartbeat`, `manifest`, `revoke` | Publish one message. |
+| `status` / `verify` | Print the effective state. Exit 0 only when `ACTIVE`. |
+| `step-by-step` | Prompts for the missing fields, then runs `onboard`. |
+| `env-example` | Prints a `.env` template. |
 
-```bash
-hivemindregistration register --agent-id liquidity-02 --wallet-id 0.0.700002 --token-id 0.0.123456 --input-type TokenId --output-type LiquidityReport --price-per-task 0.002
-hivemindregistration claim --agent-id liquidity-02 --wallet-id 0.0.700002 --owner-id owner-9c3d
-hivemindregistration heartbeat --agent-id liquidity-02 --wallet-id 0.0.700002 --ttl-sec 600
-hivemindregistration manifest --agent-id liquidity-02 --wallet-id 0.0.700002 --token-id 0.0.123456 --input-type TokenId --output-type LiquidityReport --price-per-task 0.002
-hivemindregistration verify --agent-id liquidity-02
-hivemindregistration env-example
-```
+Every message is validated before it is published: bad wallet IDs, empty types, negative prices, unknown agent types and non-positive lease TTLs are rejected locally and cost no HCS transaction.
+`--dry-run` builds and validates all four messages and prints them.
+
+## Maintainers
+
+`lib/lifecycle.mjs` must equal `agents/shared/core/lifecycle.mjs`. After changing the core file run `node scripts/sync-onboard-core.js`; `npm test` fails if they differ.
