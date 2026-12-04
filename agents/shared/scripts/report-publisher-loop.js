@@ -12,6 +12,7 @@ const {
 } = require('./phase4-utils');
 const { composeReport } = require('./report-composer');
 const { getHederaAgentKitContext } = require('../hedera-agent-kit');
+const { startHeartbeat } = require('./heartbeat');
 
 async function startReportPublisherLoop(custom = {}) {
   const attTopic = process.env.HCS_ATTESTATION_TOPIC;
@@ -32,6 +33,8 @@ async function startReportPublisherLoop(custom = {}) {
     lastAttSequence: 0,
     processedPipelineIds: []
   });
+
+  startHeartbeat({ agentId: 'report-publisher-01' });
 
   const hederaKit = await getHederaAgentKitContext();
   if (hederaKit.enabled) {

@@ -1,7 +1,7 @@
 require('dotenv').config();
 
 function getMirrorNodeUrl() {
-  return process.env.MIRROR_NODE_URL || process.env.VITE_MIRROR_NODE_URL || 'https://testnet.mirrornode.hedera.com';
+  return String(process.env.MIRROR_NODE_URL || process.env.VITE_MIRROR_NODE_URL || 'https://testnet.mirrornode.hedera.com').replace(/\/$/, '');
 }
 
 function decodeMirrorMessage(base64) {
@@ -33,6 +33,7 @@ function decodeRawMirrorMessages(rawMessages) {
         consensusTimestamp: msg.consensus_timestamp,
         sequenceNumber: msg.sequence_number,
         runningHash: msg.running_hash,
+        payerAccountId: msg.payer_account_id || null,
         message: decodeMirrorMessage(msg.message)
       });
       continue;
@@ -44,6 +45,7 @@ function decodeRawMirrorMessages(rawMessages) {
         consensusTimestamp: msg.consensus_timestamp,
         sequenceNumber: msg.sequence_number,
         runningHash: msg.running_hash,
+        payerAccountId: msg.payer_account_id || null,
         message: decodeMirrorMessage(msg.message)
       });
       continue;
@@ -55,7 +57,8 @@ function decodeRawMirrorMessages(rawMessages) {
         parts: new Map(),
         lastConsensusTimestamp: msg.consensus_timestamp,
         lastSequenceNumber: Number(msg.sequence_number || 0),
-        lastRunningHash: msg.running_hash
+        lastRunningHash: msg.running_hash,
+        payerAccountId: msg.payer_account_id || null
       });
     }
 
@@ -89,6 +92,7 @@ function decodeRawMirrorMessages(rawMessages) {
         consensusTimestamp: entry.lastConsensusTimestamp,
         sequenceNumber: entry.lastSequenceNumber,
         runningHash: entry.lastRunningHash,
+        payerAccountId: entry.payerAccountId || null,
         message: parsed
       });
       chunks.delete(key);
@@ -99,6 +103,24 @@ function decodeRawMirrorMessages(rawMessages) {
   return decoded;
 }
 
+const MIRROR_TIMEOUT_MS = Number(process.env.MIRROR_REQUEST_TIMEOUT_MS || 15000);
+const MIRROR_PAGE_LIMIT = 100;
+
+async function fetchMirrorJson(url, fetchImpl = fetch) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), MIRROR_TIMEOUT_MS);
+  try {
+    const res = await fetchImpl(url, { signal: controller.signal });
+    if (!res.ok) {
+      throw new Error(`Mirror Node request failed (${res.status}): ${url}`);
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Latest `limit` messages, newest first (original behaviour, unchanged signature).
 async function readTopicMessages(topicId, { limit = 10, fromTimestamp } = {}) {
   const base = getMirrorNodeUrl();
   const params = new URLSearchParams();
@@ -109,15 +131,56 @@ async function readTopicMessages(topicId, { limit = 10, fromTimestamp } = {}) {
   }
 
   const url = `${base}/api/v1/topics/${topicId}/messages?${params.toString()}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Mirror Node request failed (${res.status}): ${url}`);
+  const data = await fetchMirrorJson(url);
+  return decodeRawMirrorMessages(data.messages || []);
+}
+
+// Reads every message with sequenceNumber in (afterSequence, upToSequence], following Mirror Node pagination.
+// Bounded by maxMessages so a huge topic can never cause unbounded polling. Returns ascending order.
+async function readTopicMessagesRange(topicId, options = {}) {
+  const afterSequence = Number(options.afterSequence || 0);
+  const upToSequence = options.upToSequence === undefined ? null : Number(options.upToSequence);
+  const maxMessages = Number(options.maxMessages || 5000);
+  const fetchImpl = options.fetchImpl || fetch;
+  const base = getMirrorNodeUrl();
+
+  const params = new URLSearchParams();
+  params.set('limit', String(MIRROR_PAGE_LIMIT));
+  params.set('order', 'asc');
+  params.append('sequencenumber', `gt:${afterSequence}`);
+  if (upToSequence !== null) {
+    params.append('sequencenumber', `lte:${upToSequence}`);
   }
 
-  const data = await res.json();
-  const messages = decodeRawMirrorMessages(data.messages || []);
+  let url = `${base}/api/v1/topics/${topicId}/messages?${params.toString()}`;
+  const raw = [];
+  let pages = 0;
+  const maxPages = Math.ceil(maxMessages / MIRROR_PAGE_LIMIT) + 1;
 
-  return messages;
+  while (url && raw.length < maxMessages && pages < maxPages) {
+    const data = await fetchMirrorJson(url, fetchImpl);
+    raw.push(...(data.messages || []));
+    pages += 1;
+    const next = data.links && data.links.next;
+    url = next ? `${base}${next}` : null;
+  }
+
+  const decoded = decodeRawMirrorMessages(raw);
+  decoded.sort((a, b) => Number(a.sequenceNumber || 0) - Number(b.sequenceNumber || 0));
+  return decoded;
+}
+
+// Reads a message that may have been chunked by the SDK. `sequenceNumber` is the last chunk's sequence.
+// Looks back `lookback` sequences so earlier chunks are included, then returns the reassembled message.
+async function readTopicMessageAt(topicId, sequenceNumber, { lookback = 30, fetchImpl } = {}) {
+  const seq = Number(sequenceNumber);
+  const window = await readTopicMessagesRange(topicId, {
+    afterSequence: Math.max(0, seq - lookback - 1),
+    upToSequence: seq,
+    maxMessages: lookback + 5,
+    fetchImpl
+  });
+  return window.find((m) => Number(m.sequenceNumber) === seq) || null;
 }
 
 if (require.main === module) {
@@ -152,5 +215,8 @@ if (require.main === module) {
 }
 
 module.exports = {
-  readTopicMessages
+  readTopicMessages,
+  readTopicMessagesRange,
+  readTopicMessageAt,
+  decodeRawMirrorMessages
 };

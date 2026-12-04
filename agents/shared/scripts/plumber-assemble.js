@@ -300,6 +300,7 @@ function buildStages(selectedAgents, initialTypes) {
     stages.push({
       stageIndex,
       agentId: agent.agentId,
+      ...(agent.walletId ? { walletId: agent.walletId } : {}),
       inputType: agent.inputType,
       outputType: agent.outputType,
       fee: normalizedFee,

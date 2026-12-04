@@ -13,6 +13,7 @@ const {
 } = require('./phase4-utils');
 const { getHederaAgentKitContext } = require('../hedera-agent-kit');
 const { askLocalJson } = require('../utils/llm');
+const { startHeartbeat } = require('./heartbeat');
 
 function normalizeConfidence(value, fallback = 70) {
   const raw = Number(value);
@@ -112,6 +113,8 @@ async function startRiskScorerLoop(custom = {}) {
     lastAttSequence: 0,
     processedPipelineIds: []
   });
+
+  startHeartbeat({ agentId: 'risk-scorer-01' });
 
   const hederaKit = await getHederaAgentKitContext();
   if (hederaKit.enabled) {

@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { publishToHCS } = require('./hcs-publish');
 const { askLocalJson } = require('../utils/llm');
+const { startHeartbeat } = require('./heartbeat');
 
 function normalizeConfidence(value, fallback = 70) {
   const raw = Number(value);
@@ -223,6 +224,7 @@ async function startWatcherLoop(custom = {}) {
 
   const state = readState(stateFile);
   const seen = new Set(state.seenTokenIds);
+  startHeartbeat({ agentId: 'watcher-01' });
 
   if (!state.initializedAt) {
     const baseline = await fetchLatestTokenSummaries(mirrorBase, baselineLimit);

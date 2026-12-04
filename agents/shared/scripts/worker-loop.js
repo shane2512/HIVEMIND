@@ -14,6 +14,7 @@ const {
   publishTaskAttestation
 } = require('./phase4-utils');
 const { getHederaAgentKitContext } = require('../hedera-agent-kit');
+const { startHeartbeat } = require('./heartbeat');
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -63,6 +64,8 @@ async function startWorkerLoop({ agentId, mode }, custom = {}) {
     lastTaskSequence: 0,
     processedPipelineIds: []
   });
+
+  startHeartbeat({ agentId });
 
   const hederaKit = await getHederaAgentKitContext();
   if (hederaKit.enabled) {

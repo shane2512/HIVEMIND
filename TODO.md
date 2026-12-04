@@ -15,11 +15,13 @@ An item is checked only when it is complete and backed by evidence (commit, test
 ## Lifecycle governance
 - [x] Lifecycle reducer and validation: `agents/shared/core/lifecycle.mjs`
 - [x] Reducer unit tests (23 passing): `tests/lifecycle.test.mjs`
-- [ ] Mirror reads include payer account and are paginated
-- [ ] Plumber selects only ACTIVE agents
-- [ ] Agents publish heartbeats
-- [ ] Builtin agents bootstrapped into the lifecycle (register + claim)
-- [ ] Planner exclusion test
+- [x] Mirror reads include payer account and are paginated (`hcs-read.js`, tests in `tests/hcs-read.test.mjs`, fake Mirror fixtures)
+- [x] Plumber selects only ACTIVE agents (`plumber-registry.js`, `plumber-loop.js`; exclusion tests in `tests/planner.test.mjs`)
+- [x] Heartbeat helper wired into watcher, plumber, workers, risk scorer, report publisher (unit tested with an injected publisher)
+- [ ] Heartbeats observed on a live testnet registry topic (needs `.env`)
+- [ ] Builtin agents bootstrapped into the lifecycle on testnet (`npm run lifecycle:bootstrap`, written but not yet run live)
+- [x] Planner exclusion tests (stale, revoked, unclaimed, healthy duplicate preferred, reactivation)
+- [ ] Lifecycle state shown in the dashboard (Phase 5)
 
 ## Evidence bundles
 - [ ] Canonical hashing used for attestations

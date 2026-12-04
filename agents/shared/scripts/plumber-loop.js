@@ -3,7 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const { readTopicMessages } = require('./hcs-read');
 const { publishToHCS } = require('./hcs-publish');
-const { loadRegistryManifests, applyManifest, isManifestMessage, toSequenceNumber } = require('./plumber-load-registry');
+const { toSequenceNumber } = require('./plumber-load-registry');
+const { createRegistryView } = require('./plumber-registry');
+const { startHeartbeat } = require('./heartbeat');
 const { assemblePipeline } = require('./plumber-assemble');
 const { mintPipelineNft } = require('./mint-pipeline-nft');
 
@@ -115,13 +117,6 @@ async function handlePipelineComplete(msg, state) {
   }
 }
 
-async function bootstrapRegistry(manifests, state) {
-  const loaded = await loadRegistryManifests();
-  for (const value of loaded.manifests.values()) {
-    manifests.set(value.agentId, value);
-  }
-  state.lastRegistrySequence = Math.max(state.lastRegistrySequence, loaded.lastSequence);
-}
 
 async function bootstrapTaskCursor(state) {
   const taskTopic = process.env.HCS_TASK_TOPIC;
@@ -137,26 +132,34 @@ async function bootstrapTaskCursor(state) {
   }
 }
 
-async function syncRegistry(manifests, state, limit) {
-  const registryTopic = process.env.HCS_REGISTRY_TOPIC;
-  const messages = await readTopicMessages(registryTopic, { limit });
-  const asc = [...messages].sort((a, b) => toSequenceNumber(a) - toSequenceNumber(b));
-
-  for (const msg of asc) {
-    const seq = toSequenceNumber(msg);
-    if (seq <= state.lastRegistrySequence) {
-      continue;
-    }
-    if (isManifestMessage(msg)) {
-      applyManifest(manifests, msg);
-      const payload = msg.message.payload;
-      console.log(`[PLUMBER] Manifest update: ${payload.agentId} (${payload.inputType} -> ${payload.outputType})`);
-    }
-    state.lastRegistrySequence = Math.max(state.lastRegistrySequence, seq);
+async function syncRegistry(registry, state) {
+  const added = await registry.sync();
+  state.lastRegistrySequence = Math.max(state.lastRegistrySequence, registry.lastSequence);
+  if (added > 0) {
+    console.log(`[PLUMBER] Registry sync: +${added} events (total ${registry.eventCount}, mode=${registry.mode})`);
   }
 }
 
-async function processTasks(manifests, state, limit) {
+// Attaches the lifecycle evidence for the agents that were actually selected, so the plan can be audited later.
+function attachLifecycleSnapshot(message, view) {
+  if (!message || message.messageType !== 'PIPELINE_BLUEPRINT') return;
+  const payload = message.payload;
+  payload.lifecycle = {
+    mode: view.mode,
+    evaluatedAt: new Date().toISOString(),
+    registrySequence: view.registrySequence,
+    agents: (payload.stages || []).map((stage) => {
+      const s = view.states.get(stage.agentId);
+      return {
+        agentId: stage.agentId,
+        status: s ? s.status : 'LEGACY_UNTRACKED',
+        lastHeartbeatSequence: s ? s.lastHeartbeatSequence : null
+      };
+    })
+  };
+}
+
+async function processTasks(registry, state, limit) {
   const taskTopic = process.env.HCS_TASK_TOPIC;
   const messages = await readTopicMessages(taskTopic, { limit });
   const asc = [...messages].sort((a, b) => toSequenceNumber(a) - toSequenceNumber(b));
@@ -204,7 +207,13 @@ async function processTasks(manifests, state, limit) {
     console.log(`[PLUMBER] Processing TASK_BUNDLE ${taskId}`);
     try {
       const startedAtMs = Date.now();
-      const result = await assemblePipeline(manifests, msg.message);
+      const view = await registry.eligible(startedAtMs);
+      view.registrySequence = registry.lastSequence;
+      for (const ex of view.excluded) {
+        console.log(`[PLUMBER] Excluded ${ex.agentId}: ${ex.status} (${ex.reasons.join('; ')})`);
+      }
+      const result = await assemblePipeline(view.manifests, msg.message);
+      attachLifecycleSnapshot(result.message, view);
       await publishToHCS(taskTopic, result.message);
 
       const planner = result.planner || {};
@@ -248,10 +257,10 @@ async function startPlumberLoop(custom = {}) {
   const readLimit = Number(process.env.PLUMBER_READ_LIMIT || 100);
   const stateFile = custom.stateFile || path.join(process.cwd(), '.state', 'plumber-state.json');
 
-  const manifests = new Map();
+  const registry = createRegistryView({ topicId: registryTopic });
   const state = readState(stateFile);
 
-  await bootstrapRegistry(manifests, state);
+  await syncRegistry(registry, state);
 
   if (!state.initializedAt) {
     await bootstrapTaskCursor(state);
@@ -259,7 +268,9 @@ async function startPlumberLoop(custom = {}) {
   }
 
   writeState(stateFile, state);
-  console.log(`[PLUMBER] Bootstrapped ${manifests.size} manifests from registry`);
+  const boot = await registry.eligible();
+  console.log(`[PLUMBER] Bootstrapped ${boot.manifests.size} schedulable agents from ${registry.eventCount} registry events (mode=${registry.mode})`);
+  startHeartbeat({ agentId: 'plumber-01' });
 
   console.log('[PLUMBER] Running plumber loop');
   console.log(`[PLUMBER] Registry topic: ${registryTopic}`);
@@ -267,8 +278,8 @@ async function startPlumberLoop(custom = {}) {
 
   while (true) {
     try {
-      await syncRegistry(manifests, state, readLimit);
-      await processTasks(manifests, state, readLimit);
+      await syncRegistry(registry, state);
+      await processTasks(registry, state, readLimit);
       writeState(stateFile, state);
       await sleep(pollIntervalMs);
     } catch (err) {

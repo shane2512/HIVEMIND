@@ -143,5 +143,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  publishAllManifests
+  publishAllManifests,
+  manifestPayloads
 };
