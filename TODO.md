@@ -24,15 +24,17 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [ ] Lifecycle state shown in the dashboard (Phase 5)
 
 ## Evidence bundles
-- [ ] Canonical hashing used for attestations
-- [ ] Evidence bundle builder and schema doc
-- [ ] Compact evidence reference published to HCS
-- [ ] JSON artifact under `artifacts/runs/`
-- [ ] Verifier command and tamper/mismatch tests
+- [x] Canonical hashing used for new attestations (`phase4-utils.js` `publishTaskAttestation`); legacy hashes still verified
+- [x] Evidence bundle builder and schema doc (`agents/shared/core/evidence.mjs`, `docs/EVIDENCE_SCHEMA.md`)
+- [x] Compact evidence reference builder (size-checked); publishing wired into `report-publisher-loop.js` (not yet run live)
+- [ ] JSON artifact written by a real run under `artifacts/runs/` (needs live run)
+- [x] Verifier command `npm run evidence:verify` and tamper/mismatch unit tests (24 tests in `tests/evidence.test.mjs`, fixture HCS data)
+- [ ] Verifier run against real Mirror Node data (needs live run)
 
 ## HCS publication and verification
-- [ ] Idempotent publish (no duplicate HCS messages on retry)
-- [ ] Mirror Node verification of published evidence
+- [x] Idempotent evidence publish (`publishEvidenceRef` skips an existing `EVIDENCE_BUNDLE` with the same hash)
+- [ ] Generic duplicate-publish guard for other message types
+- [ ] Mirror Node verification of published evidence on testnet
 
 ## PIPE settlement and escrow
 - [ ] Contract change: verifier-only release bound to an attestation hash

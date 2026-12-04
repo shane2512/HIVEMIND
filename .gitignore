@@ -18,7 +18,9 @@ __pycache__/
 Thumbs.db
 
 # Build and tooling artifacts
-artifacts/
+# artifacts/ is ignored except evidence runs, which are submitted as verifiable evidence (see docs/EVIDENCE_SCHEMA.md)
+artifacts/*
+!artifacts/runs/
 cache/
 coverage/
 dist/

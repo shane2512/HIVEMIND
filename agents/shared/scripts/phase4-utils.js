@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { readTopicMessages } = require('./hcs-read');
 const { publishToHCS } = require('./hcs-publish');
+const { loadCore } = require('../core-loader');
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -109,7 +110,11 @@ async function publishTaskAttestation({ agentId, pipelineId, taskId, stageIndex,
     throw new Error('HCS_ATTESTATION_TOPIC missing in .env');
   }
 
-  const outputHash = `sha256:${sha256Object(outputSummary)}`;
+  // Round-trip through JSON so the hashed value is exactly what HCS will carry (undefined fields dropped),
+  // then hash its canonical form so verifiers do not depend on key order.
+  const { canonical } = await loadCore();
+  const publishedSummary = JSON.parse(JSON.stringify(outputSummary));
+  const outputHash = canonical.hashCanonical(publishedSummary);
   const message = {
     ucpVersion: '1.0',
     messageType: 'TASK_ATTESTATION',
@@ -121,7 +126,8 @@ async function publishTaskAttestation({ agentId, pipelineId, taskId, stageIndex,
       stageIndex,
       agentId,
       outputHash,
-      outputSummary,
+      hashAlgorithm: canonical.HASH_ALGORITHM,
+      outputSummary: publishedSummary,
       executionTimeMs
     }
   };

@@ -13,6 +13,7 @@ const {
 const { composeReport } = require('./report-composer');
 const { getHederaAgentKitContext } = require('../hedera-agent-kit');
 const { startHeartbeat } = require('./heartbeat');
+const { buildEvidenceWhenReady, writeEvidenceArtifact, publishEvidenceRef } = require('./evidence-service');
 
 async function startReportPublisherLoop(custom = {}) {
   const attTopic = process.env.HCS_ATTESTATION_TOPIC;
@@ -96,6 +97,21 @@ async function startReportPublisherLoop(custom = {}) {
           executionTimeMs: Date.now() - started
         });
 
+        // Evidence: rebuild the bundle from HCS (waits for Mirror Node indexing), write the artifact and publish the compact reference.
+        // allAttestationsVerified now reflects a real hash recomputation instead of a constant.
+        let evidence = { status: 'UNAVAILABLE', bundleHash: null, evidenceSequence: null };
+        try {
+          const bundle = await buildEvidenceWhenReady(p.pipelineId);
+          const artifact = writeEvidenceArtifact(bundle);
+          evidence = { status: bundle.status, bundleHash: bundle.bundleHash, evidenceSequence: null };
+          if (bundle.status === 'COMPLETED') {
+            const ref = await publishEvidenceRef(bundle, { artifactPath: artifact });
+            evidence.evidenceSequence = ref.sequenceNumber;
+          }
+        } catch (err) {
+          console.error(`[report-publisher-01] Evidence step failed for ${p.pipelineId}: ${err.message}`);
+        }
+
         await publishToHCS(taskTopic, {
           ucpVersion: '1.0',
           messageType: 'PIPELINE_COMPLETE',
@@ -104,8 +120,13 @@ async function startReportPublisherLoop(custom = {}) {
           payload: {
             pipelineId: p.pipelineId,
             taskId: p.taskId,
-            allAttestationsVerified: true,
-            totalPipeSettled: '0.013',
+            allAttestationsVerified: evidence.status === 'COMPLETED',
+            evidenceStatus: evidence.status,
+            evidenceBundleHash: evidence.bundleHash,
+            evidenceSequence: evidence.evidenceSequence,
+            // Nothing is settled at report time. Settlement is a separate, verified step (SETTLEMENT_RECORD).
+            totalPipeSettled: '0.000',
+            settlementStatus: 'PENDING',
             nftMinted: false,
             nftMintThreshold: Number(process.env.PLUMBER_NFT_MINT_THRESHOLD || 10)
           }
