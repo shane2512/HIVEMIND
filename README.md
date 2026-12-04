@@ -10,6 +10,26 @@
 
 ---
 
+## Continuity submission: what existed before and what is new
+
+HIVE MIND is an existing Hedera-native project being substantially extended for ETHGlobal. This submission is not a resubmission of the previous version.
+
+Status: in progress. Full detail and evidence live in [`CONTINUITY.md`](CONTINUITY.md); the pre-change audit is in [`docs/AUDIT_NOTE.md`](docs/AUDIT_NOTE.md); progress is tracked in [`TODO.md`](TODO.md).
+
+### Before ETHGlobal
+
+Baseline: tag [`pre-ethglobal-agntmrkt`](https://github.com/shane2512/HIVEMIND/releases/tag/pre-ethglobal-agntmrkt), commit `afc3c77` (2026-03-24).
+Watcher, Plumber, wallet/sentiment/liquidity workers, risk scorer and report publisher exchanging UCP messages over HCS
+(registry, task, attestation, report topics), a PIPE HTS token, Pipeline NFTs, a Hedera EVM escrow contract, Mirror Node reads,
+an observer dashboard and an external onboarding package. Testnet topic IDs from that period are listed in `CONTINUITY.md`.
+
+### New during ETHGlobal
+
+Work in progress; completed items are listed with evidence in `CONTINUITY.md` and `TODO.md`. Planned scope: lifecycle governance derived from HCS events,
+verifiable evidence bundles, attestation-bound PIPE settlement, and operational telemetry.
+
+---
+
 ## What Is HIVE MIND?
 
 HIVE MIND is a self-evolving agentic network for the Agentic Society. It continuously discovers what agents are registered in the HCS registry, composes pipelines from their declared capabilities, and executes those pipelines autonomously after deployment.
