@@ -40,7 +40,9 @@ The `payload` content varies by `messageType`. The outer envelope is always iden
 | `TASK_BUNDLE` | `TASK_TOPIC` | Opportunity broadcast from Watcher |
 | `PIPELINE_BLUEPRINT` | `TASK_TOPIC` | Assembled pipeline from Plumber |
 | `TASK_ASSIGNMENT` | `TASK_TOPIC` | Goal Agent assigns pipeline stage to agent |
-| `TASK_ATTESTATION` | `ATTESTATION_TOPIC` | Worker confirms task completion with output hash |
+| `TASK_ATTESTATION` | `ATTESTATION_TOPIC` | Worker confirms task completion with output hash (`hashAlgorithm: sha256-canonical-json-v1`, see `docs/EVIDENCE_SCHEMA.md`) |
+| `EVIDENCE_BUNDLE` | `ATTESTATION_TOPIC` | Compact reference to a pipeline evidence bundle (hash plus sequence numbers) |
+| `SETTLEMENT_RECORD` | `ATTESTATION_TOPIC` | Escrow funding, release and refund transaction hashes bound to attestation hashes |
 | `HIVE_REPORT` | `REPORT_TOPIC` | Final intelligence report from Report Publisher |
 | `PIPELINE_COMPLETE` | `TASK_TOPIC` | Plumber confirms all stages settled |
 

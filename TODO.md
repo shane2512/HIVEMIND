@@ -59,10 +59,20 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [ ] `doctor` reliability checks
 - [ ] Reproducible external-agent demo
 
+## Dashboard telemetry (status)
+- [x] Network Health tab built and compiled (`npm run build` in `ui/`, exit 0); telemetry logic has 9 tests
+- [ ] Network Health viewed against live testnet data
+- [ ] Deployed dashboard URL
+
+## External onboarding (status)
+- [x] CLI 0.2.0: admin claim, validation, `status`, `revoke`, stricter `doctor`; 8 tests (`tests/onboard.test.mjs`)
+- [ ] External agent onboarded on testnet (reproducible steps in `packages/hivemind-agent-onboard/README.md`)
+
 ## Tests
-- [ ] Regression coverage for the original pipeline logic
-- [ ] Settlement failure and timeout tests
-- [ ] Mirror indexing delay test
+- [x] Regression coverage for the original pipeline logic (`tests/regression.test.mjs`, `tests/planner.test.mjs`)
+- [x] Settlement failure and timeout tests (`tests/settlement.test.mjs`, `contracts/hardhat-tests`)
+- [x] Mirror indexing delay test (`tests/onboard.test.mjs`)
+- [x] `npm test`: 110 passed; `npm run test:contracts`: 14 passed (2026-12-04)
 
 ## Testnet deployment
 - [ ] `.env` with funded testnet operator provided (blocked on owner)
@@ -72,8 +82,10 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [ ] Recorded per `docs/DEMO_SCRIPT.md`
 
 ## README and submission evidence
-- [ ] README continuity section with exact links
-- [ ] `docs/ARCHITECTURE_BEFORE_AFTER.md`, `docs/OPERATIONS.md`, `docs/EVIDENCE_SCHEMA.md`, `docs/DEMO_SCRIPT.md`, `docs/ROADMAP.md`
+- [x] README continuity section (paths, not yet commit-pinned links because the commits are not pushed)
+- [ ] Commit-pinned GitHub links with line numbers after pushing
+- [x] `docs/ARCHITECTURE_BEFORE_AFTER.md`, `docs/OPERATIONS.md`, `docs/EVIDENCE_SCHEMA.md`, `docs/DEMO_SCRIPT.md`, `docs/ROADMAP.md` exist
+- [ ] `docs/OPERATIONS.md` commands exercised end to end on testnet
 
 ## Roadmap and traction
-- [ ] Roadmap written
+- [x] Roadmap written (`docs/ROADMAP.md`)

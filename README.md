@@ -25,8 +25,51 @@ an observer dashboard and an external onboarding package. Testnet topic IDs from
 
 ### New during ETHGlobal
 
-Work in progress; completed items are listed with evidence in `CONTINUITY.md` and `TODO.md`. Planned scope: lifecycle governance derived from HCS events,
-verifiable evidence bundles, attestation-bound PIPE settlement, and operational telemetry.
+Lifecycle governance, verifiable evidence bundles, attestation-bound PIPE settlement, operational telemetry and lifecycle-aware external onboarding.
+Code and tests are complete (110 unit tests and 14 contract tests pass, see `CONTINUITY.md` section 11). **A live Hedera testnet run has not been recorded yet**,
+so there are no new transaction IDs, escrow address or `artifacts/runs/` bundles to link; `CONTINUITY.md` section 14 lists exactly what is missing.
+
+### Before/after summary
+
+| Area | Before ETHGlobal | New version |
+|---|---|---|
+| Agent state | lifecycle events published but ignored when scheduling | effective state derived from HCS events; only `ACTIVE` agents are planned |
+| Evidence | `outputHash` published, never recomputed; no run record | deterministic evidence bundle, compact `EVIDENCE_BUNDLE` on HCS, `npm run evidence:verify` |
+| Settlement | escrow never called; `PIPELINE_COMPLETE` hardcoded `0.013` settled; anyone could release | settlement agent funds, verifies evidence against the Mirror Node, releases per agent with the attestation hash; verifier-only escrow |
+| Operations | none | heartbeats, lease expiry, queue depth, stage, duration, failures in the Network Health tab |
+| Onboarding | external agent could claim itself | admin claim, local validation, `status` uses the plumber's reducer |
+
+### Verification links (paths; add `https://github.com/shane2512/HIVEMIND/blob/<commit>/` after pushing)
+
+- Baseline commit/tag: `afc3c77` / `pre-ethglobal-agntmrkt`
+- Lifecycle implementation: `agents/shared/core/lifecycle.mjs`, `agents/shared/scripts/plumber-registry.js`, `agents/shared/scripts/heartbeat.js`
+- Evidence schema and verifier: `docs/EVIDENCE_SCHEMA.md`, `agents/shared/core/evidence.mjs`, `scripts/evidence-verify.js`
+- Settlement changes: `contracts/PipeEscrow.sol`, `agents/shared/core/settlement.mjs`, `agents/shared/scripts/settlement-engine.js`
+- Dashboard telemetry: `agents/shared/core/telemetry.mjs`, `ui/src/components/NetworkHealth.jsx`
+- Tests: `tests/*.test.mjs`, `contracts/hardhat-tests/PipeEscrow.test.js`
+- HCS evidence, contract/token/topic evidence, demo: not recorded yet
+- `CONTINUITY.md`, `docs/ARCHITECTURE_BEFORE_AFTER.md`, `docs/OPERATIONS.md`, `docs/DEMO_SCRIPT.md`, `docs/ROADMAP.md`
+
+### Why Hedera, and what is real
+
+HCS gives an ordered, timestamped, append-only record that agents and independent verifiers read through the Mirror Node, and its payer account authenticates lifecycle events.
+HTS carries PIPE and the Pipeline NFT. The EVM escrow holds funds until the settlement agent presents an attestation hash. Everything in `tests/` uses synthetic fixtures labeled test-only; none of it is demo data.
+
+### Run the new parts
+
+```bash
+npm ci
+npm test                       # unit tests, no network
+npm run test:contracts         # escrow v2 on the hardhat network
+npm run evidence:verify -- --file artifacts/runs/<pipelineId>/evidence.json   # needs a real run and .env
+```
+
+Full setup, lifecycle, settlement and recovery steps: [`docs/OPERATIONS.md`](docs/OPERATIONS.md). External agent onboarding: [`packages/hivemind-agent-onboard/README.md`](packages/hivemind-agent-onboard/README.md).
+
+### Known limitations
+
+The escrow trusts its verifier key; `ownershipProof.signature` is still a placeholder (identity uses the HCS payer account); evidence does not bind attestations to the registered agent wallet yet;
+live testnet evidence is missing. Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ---
 

@@ -1,22 +1,20 @@
 # CONTINUITY: HIVE MIND before and after ETHGlobal
 
-Status: **in progress**. Sections marked `TBD` are filled in only when the work and its evidence exist.
+Status: code and tests complete for features A to E. **Live Hedera testnet evidence has not been captured yet** (no funded `.env` was available).
+Every claim below points at a commit, a file, or a test result. Items without evidence are listed under "Not yet done".
 
 ## 1. Project identity
 
-HIVE MIND is a Hedera-native, autonomous agent network. Agents detect token activity, discover each other through an HCS registry,
-assemble pipelines, publish attestations and reports to HCS, and are meant to be paid in PIPE (HTS) through an EVM escrow.
-Repository: https://github.com/shane2512/HIVEMIND
+HIVE MIND is a Hedera-native, autonomous agent network. Agents detect token activity, discover each other through an HCS registry, assemble pipelines,
+publish attestations and reports to HCS, and are paid in PIPE (HTS) through an EVM escrow. Repository: https://github.com/shane2512/HIVEMIND
 
 ## 2. Original project history
 
-First commit `3946189` "chore: bootstrap hedera core" on 2026-03-17. Last pre-hackathon commit `afc3c77` on 2026-03-24.
-39 commits in that window; browse them with `git log --oneline pre-ethglobal-agntmrkt`.
+First commit `3946189` "chore: bootstrap hedera core", 2026-03-17. Last pre-hackathon commit `afc3c77`, 2026-03-24 (39 commits). Browse with `git log --oneline pre-ethglobal-agntmrkt`.
 
 ## 3. Pre-hackathon repository state
 
-- Branch: `main`. Working tree clean at the time of tagging.
-- No test suite and no `test` script in `package.json`.
+Branch `main`, working tree clean when tagged. No test suite and no `test` script in `package.json`.
 
 ## 4. Baseline commit and tag
 
@@ -25,26 +23,22 @@ First commit `3946189` "chore: bootstrap hedera core" on 2026-03-17. Last pre-ha
 | Tag | `pre-ethglobal-agntmrkt` (annotated, pushed to `origin`) |
 | Tag object | `983bc20f8687c7156722ffcfd7fb02e9fef0b8ad` |
 | Baseline commit | `afc3c77cf2c53ca68687c14b51057146947e3d96` |
-| Compare link | https://github.com/shane2512/HIVEMIND/compare/pre-ethglobal-agntmrkt...main |
+| Compare | https://github.com/shane2512/HIVEMIND/compare/pre-ethglobal-agntmrkt...main (valid once the new commits are pushed) |
 
-The task brief names the tag `pre-ethglobal`; the owner chose `pre-ethglobal-agntmrkt` instead. No second tag was created.
+The brief names the tag `pre-ethglobal`; the repository owner chose `pre-ethglobal-agntmrkt`. No second tag was created.
 
 ## 5. Existing Hedera capabilities (before ETHGlobal)
 
-Each item is verifiable at the baseline tag.
-
-| Capability | Where |
+| Capability | Where at the baseline tag |
 |---|---|
 | Watcher (HTS token creation via Mirror Node) | `agents/shared/scripts/watcher-loop.js` |
-| Plumber (type-graph pipeline assembly, LLM planner + deterministic fallback) | `agents/shared/scripts/plumber-assemble.js`, `plumber-loop.js` |
-| Wallet analyst, sentiment, liquidity workers | `agents/shared/scripts/worker-loop.js`, `wallet-analyst-compute.js`, `sentiment-scan.js`, `liquidity-compute.js` |
+| Plumber (type-graph assembly, LLM planner with deterministic fallback) | `plumber-assemble.js`, `plumber-loop.js` |
+| Wallet analyst, sentiment, liquidity workers | `worker-loop.js`, `wallet-analyst-compute.js`, `sentiment-scan.js`, `liquidity-compute.js` |
 | Risk scorer, report publisher | `risk-scorer-loop.js`, `report-publisher-loop.js`, `report-composer.js` |
 | HCS registry, task, attestation, report, blacklist topics | `agents/shared/setup-topics.js` |
 | PIPE token and Pipeline NFT deployment | `contracts/deploy-pipe-token.js`, `contracts/deploy-pipeline-nft.js` |
 | EVM escrow | `contracts/PipeEscrow.sol`, `contracts/scripts/deploy-escrow.js` |
-| Mirror Node reads | `agents/shared/scripts/hcs-read.js` |
-| Observer dashboard | `ui/` |
-| External onboarding package | `packages/hivemind-agent-onboard` (`hivemindregistration` 0.1.4) |
+| Mirror Node reads, observer dashboard, onboarding package `hivemindregistration` 0.1.4 | `hcs-read.js`, `ui/`, `packages/hivemind-agent-onboard` |
 
 ## 6. Previous deployments and testnet evidence
 
@@ -57,49 +51,113 @@ Recorded in `PROJECT_IDEA_AND_PROGRESS.txt` (2026-03-22), Hedera testnet:
 | Attestation | `0.0.8265607` | https://hashscan.io/testnet/topic/0.0.8265607 |
 | Report | `0.0.8265609` | https://hashscan.io/testnet/topic/0.0.8265609 |
 
-The PIPE token ID, Pipeline NFT token ID and escrow address are not recorded in the repository. They are TBD until redeployed for this work.
-The progress file states that a full task -> blueprint -> attestation -> report -> complete chain was observed; the underlying run artifacts are not in the repository.
+The PIPE token ID, Pipeline NFT token ID and escrow address from that period are not recorded anywhere in the repository.
+The progress file says a full task to complete chain was observed; the run artifacts are not in the repository.
 
-## 7. Baseline verification (actual results)
+## 7. Baseline verification (actual results, before any application change)
 
-Run on 2026-12-04 (host clock), Node v26.12.1, Windows, on commit `afc3c77` before any application change. No `.env` was present.
-The repository has no unit tests, so these are the only existing checks.
+2026-12-04 host clock, Node v26.12.1, Windows, commit `afc3c77`, no `.env`. The repository had no unit tests.
 
 | Command | Result |
 |---|---|
 | `npm ci` | exit 0, 797 packages, 73 audit findings (19 low, 22 moderate, 27 high, 5 critical) |
-| `npm run all:start:separate:dry` | exit 0, prints 7 agent launch commands and the UI command |
-| `npm run openclaw:generate-configs` | exit 0, but rewrites 7 tracked `openclaw-configs/*.json` files and writes `~/.openclaw-*` (side effect; tracked files were reverted) |
-| `npm run test:connection` | exit 1, `Missing required environment variables: HEDERA_OPERATOR_ID, HEDERA_OPERATOR_KEY` (expected without credentials) |
+| `npm run all:start:separate:dry` | exit 0, prints 7 agent commands and the UI command |
+| `npm run openclaw:generate-configs` | exit 0, but rewrites 7 tracked `openclaw-configs/*.json` and writes `~/.openclaw-*` (tracked files were reverted) |
+| `npm run test:connection` | exit 1, missing `HEDERA_OPERATOR_ID`, `HEDERA_OPERATOR_KEY` (expected without credentials) |
 | `node scripts/verify-phase1.js` | exit 1, `HCS_REGISTRY_TOPIC is not set` (expected without credentials) |
-| `node --check` on 59 tracked `.js` files | 0 syntax failures |
+| `node --check` on 59 tracked `.js` files | 0 failures |
 
-Credential-dependent flows (`phase5:runbook`, `phase5:verify`, live agents) were **not** run at baseline because no Hedera credentials were available.
+Credential-dependent flows (`phase5:runbook`, `phase5:verify`, live agents) were not run at baseline.
 
 ## 8. New work during ETHGlobal
 
-TBD. See `TODO.md` for current status. Findings that motivate it are in `docs/AUDIT_NOTE.md`.
+Commits after the baseline, in order (`git log --oneline pre-ethglobal-agntmrkt..HEAD`):
+
+| Commit | Message | Content |
+|---|---|---|
+| `8cbf46e` | docs: establish Hedera continuity baseline | `CONTINUITY.md`, `TODO.md`, `docs/AUDIT_NOTE.md`, README section |
+| `7c876c5` | feat: enforce Hedera agent lifecycle governance | lifecycle reducer, plumber enforcement, heartbeats, paginated Mirror reads, bootstrap and status commands |
+| `3ce89bf` | feat: add verifiable HCS evidence bundles | canonical hashing, evidence builder and verifier, `evidence:build`, `evidence:verify`, `docs/EVIDENCE_SCHEMA.md` |
+| `ea0ba77` | feat: bind PIPE settlement to verified attestations | `PipeEscrow` v2, settlement logic, engine and agent |
+| `8bc78c8` | feat: bind PIPE settlement to verified attestations | **message is wrong**: this commit actually holds the telemetry module and the dashboard Network Health tab. It was created by a queued duplicate command; history was not rewritten. |
+| `1941414` | feat: add agent network telemetry and dashboard health tab | escrow HTS association, mock-HTS test, `OPERATIONS.md`, `ARCHITECTURE_BEFORE_AFTER.md`, `DEMO_SCRIPT.md`, `ROADMAP.md` |
+| `8d3a226` | feat: lifecycle-aware external agent onboarding with verification | onboarding CLI 0.2.0, shared reducer copy, onboarding tests |
+
+### A. Lifecycle governance
+- `agents/shared/core/lifecycle.mjs`: pure reducer over the immutable registry history. Effective states `ACTIVE`, `PENDING_CLAIM`, `AWAITING_HEARTBEAT`, `NO_MANIFEST`, `STALE`, `DRAINING`, `REVOKED`.
+  Claims and revocations are judged by the HCS payer account, claims must arrive before the challenge expires, leases run from consensus time and are capped.
+- `agents/shared/scripts/plumber-registry.js`, `plumber-loop.js`: the planner only sees `ACTIVE` agents; `HIVEMIND_LIFECYCLE_MODE=legacy` restores the old behaviour. Blueprints record the lifecycle state of the chosen agents.
+- `agents/shared/scripts/heartbeat.js`: every agent loop publishes heartbeats; failures are logged and retried.
+- `agents/shared/scripts/hcs-read.js`: payer account, bounded pagination, timeouts.
+- `npm run lifecycle:bootstrap`, `npm run lifecycle:status`.
+
+### B. Evidence bundles
+- `agents/shared/core/canonical.mjs`, `evidence.mjs`; `agents/shared/scripts/evidence-service.js`; `scripts/evidence-build.js`, `scripts/evidence-verify.js`; `docs/EVIDENCE_SCHEMA.md`.
+- Attestations now carry a canonical hash and `hashAlgorithm`; the old hash is still accepted by the verifier.
+- The report publisher writes `artifacts/runs/<pipelineId>/evidence.json` and publishes a compact `EVIDENCE_BUNDLE` (idempotent). `PIPELINE_COMPLETE` now reports a real verification result and `totalPipeSettled: 0.000`.
+
+### C. Settlement and reputation
+- `contracts/PipeEscrow.sol` v2: verifier-only release, non-zero attestation hash stored on-chain, agentId payees (agents can share a wallet), no release after timeout, HTS association.
+- `agents/shared/core/settlement.mjs`, `agents/shared/scripts/settlement-engine.js`, `settlement-loop.js`, `agents/shared/escrow-client.js`: fund, verify evidence against the Mirror Node, release per agent, partial payment after a soft deadline, refund after timeout, idempotent on restart, reputation NFT per pipeline template.
+
+### D. Telemetry
+- `agents/shared/core/telemetry.mjs`, `ui/src/components/NetworkHealth.jsx`, `ui/src/ObserverDashboard.jsx`: agent state and heartbeat age, queue depth, stage, duration, evidence, settlement, HCS sequence references.
+  Unavailable metrics show "unavailable". The hardcoded agent count of 7 is removed.
+
+### E. External onboarding
+- `packages/hivemind-agent-onboard` 0.2.0: admin claim step, local validation before publishing, bounded waits for Mirror indexing, `status` using the plumber's reducer, `revoke`, stricter `doctor`.
 
 ## 9. Before-versus-after table
 
-TBD.
+| Area | Before ETHGlobal | New version |
+|---|---|---|
+| Agent state | lifecycle events published, ignored by the planner | effective state derived from HCS, enforced in planning |
+| Evidence | unchecked `outputHash`, no run record | deterministic bundle, compact HCS reference, independent verifier |
+| Settlement | escrow scripts never called; `PIPELINE_COMPLETE` hardcoded `0.013` | settlement agent bound to verified attestations; `PIPELINE_COMPLETE` reports `0.000` and a real flag |
+| Escrow | anyone could release, no attestation reference | verifier-only, hash required and stored, timeout and refund rules |
+| Reputation | per `pipelineId`, threshold unreachable | per pipeline template after verified settlement |
+| Operations | none | heartbeat, lease expiry, queue depth, stage, duration, failure counts |
+| Onboarding | self-claim, immediate verify | admin claim, validation, effective-state verify |
 
-## 10. Exact changed files and links
+## 10. Exact changed files
 
-TBD.
+`git diff --stat pre-ethglobal-agntmrkt..HEAD` lists every file. Line-level anchors are not included in this document because the commits have not been pushed;
+after pushing, use `https://github.com/shane2512/HIVEMIND/blob/<commit>/<path>` with the file paths named above.
 
 ## 11. Tests and actual results
 
-TBD.
+| Command | Result | Date (host clock) |
+|---|---|---|
+| `npm test` | **110 passed, 0 failed** (lifecycle 23, evidence 24, settlement 22, planner 10, telemetry 9, onboarding 8, Mirror reads 6, regression 5, heartbeat 3) | 2026-12-04 |
+| `npm run test:contracts` | **14 passed, 0 failed** (PipeEscrow v2 on the hardhat network) | 2026-12-04 |
+| `npm run build` in `ui/` | exit 0, 791 modules transformed (before the onboarding commit; the UI did not change after) | 2026-12-04 |
+| `node --check` on all new and changed `.js`/`.mjs` files | 0 failures (checked per phase) | 2026-12-04 |
+
+Test data is synthetic and labeled test-only: `tests/helpers/events.mjs`, `tests/helpers/pipeline-fixture.mjs`, the fake escrow in `tests/settlement.test.mjs`,
+the fake Mirror Node `fetch` in `tests/hcs-read.test.mjs` and `tests/onboard.test.mjs`, `contracts/test/MockPipeToken.sol`, `contracts/test/MockHts.sol`.
+These tests prove the logic and failure paths. They do not prove behaviour on Hedera testnet.
 
 ## 12. Deployment and on-chain references
 
-TBD.
+None yet for this work. No transaction IDs, token IDs, topic IDs for new runs, escrow address, deployment URLs or `artifacts/runs/` bundles exist.
+They require a funded testnet `.env`; the steps are in `docs/OPERATIONS.md`.
 
 ## 13. Why the work is substantive
 
-TBD.
+The baseline exchanged HCS messages but did not act on them: lifecycle events did not affect scheduling, attestation hashes were never recomputed,
+no code ran the escrow, the escrow could be released by anyone, and `PIPELINE_COMPLETE` reported a settlement that never happened (`docs/AUDIT_NOTE.md` findings 1 to 6).
+The new code changes behaviour at each of those points and tests the failure cases (stale and revoked agents, tampered evidence, forged attestations, duplicate completions,
+timeouts, restarts, Mirror Node outages). The fixes are enforced in code, not described in prose.
 
-## 14. Roadmap
+## 14. Not yet done
 
-TBD. A draft will live in `docs/ROADMAP.md`.
+- Live testnet run, deployed escrow address, token IDs, HCS evidence links, `artifacts/runs/` bundles, demo video, deployment URL.
+- `ownershipProof.signature` is still a placeholder; identity relies on the HCS payer account.
+- Evidence builder does not bind attestations to the registered agent wallet (only to `senderId`).
+- The escrow trusts its verifier key.
+- `lifecycle:bootstrap` and the settlement agent have not been run against a real network.
+- Dashboard Network Health has been built but not viewed against live data.
+
+## 15. Roadmap
+
+See `docs/ROADMAP.md`.
