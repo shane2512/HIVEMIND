@@ -1,0 +1,21 @@
+.nhPanel { display: flex; flex-direction: column; gap: 14px; }
+.nhGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.nhStat { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.nhStat span { font-size: 12px; opacity: 0.7; }
+.nhStat strong { font-size: 20px; }
+.nhLinks { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+.nhLinks a { color: inherit; text-decoration: underline; }
+.nhMuted { opacity: 0.65; font-size: 12px; }
+.nhNotice { border: 1px solid #c9a227; border-radius: 8px; padding: 8px 12px; font-size: 13px; }
+.nhTableWrap { overflow-x: auto; }
+.nhTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.nhTable th, .nhTable td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); vertical-align: top; }
+.nhTable th { font-weight: 600; opacity: 0.75; white-space: nowrap; }
+.nhRefs div { white-space: nowrap; }
+.nhBadge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.25); }
+.nh-active, .nh-completed, .nh-settled { background: rgba(46, 160, 67, 0.25); }
+.nh-running, .nh-funded, .nh-pending, .nh-pending-claim, .nh-awaiting-heartbeat, .nh-draining { background: rgba(56, 139, 253, 0.25); }
+.nh-stale, .nh-stalled, .nh-partial-payment, .nh-refunded, .nh-no-manifest { background: rgba(210, 153, 34, 0.3); }
+.nh-revoked, .nh-failed { background: rgba(248, 81, 73, 0.3); }
+.nh-unavailable, .nh-unknown { background: rgba(139, 148, 158, 0.25); }
+.nhPanel h3 { margin: 6px 0 0; font-size: 14px; }

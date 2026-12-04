@@ -9,7 +9,7 @@ export default function StatsBar({ data }) {
     stat('Agents', data.agentCount),
     stat('Active Pipelines', data.activePipelines),
     stat('Completed Pipelines', data.completedPipelines),
-    stat('PIPE Settled', data.pipeSettled),
+    stat('Settled Pipelines', data.pipeSettled),
     stat('Reports', data.reportCount),
     stat('Planner', data.plannerMode)
   ];

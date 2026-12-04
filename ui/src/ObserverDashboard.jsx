@@ -1,8 +1,10 @@
-﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import StatsBar from './components/StatsBar';
 import HCSFeed from './components/HCSFeed';
 import PipelineFlow from './components/PipelineFlow';
-import { getTopics, readTopicMessages } from './topic-api';
+import NetworkHealth from './components/NetworkHealth';
+import { getTopics, getLifecycleConfig, readTopicMessages, readTopicSince } from './topic-api';
+import { computeTelemetry } from '@hivemind-core/telemetry.mjs';
 
 const POLL_MS = 4000;
 
@@ -320,6 +322,35 @@ export default function ObserverDashboard() {
   const [activeTab, setActiveTab] = useState('reports');
 
   const topics = useMemo(() => getTopics(), []);
+  const lifecycleConfig = useMemo(() => getLifecycleConfig(), []);
+
+  // Registry history is read incrementally and kept in memory: heartbeats would push registrations out of a "latest N" window.
+  const registryCache = useRef({ events: [], lastSequence: 0 });
+  const [registryEvents, setRegistryEvents] = useState([]);
+  const [registryError, setRegistryError] = useState('');
+  const [registryLoading, setRegistryLoading] = useState(true);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const loadRegistry = useCallback(async () => {
+    if (!topics.registryTopic) {
+      throw new Error('Missing VITE_HCS_REGISTRY_TOPIC in ui/.env.local');
+    }
+    const fresh = await readTopicSince(topics.registryTopic, registryCache.current.lastSequence);
+    if (fresh.length > 0) {
+      registryCache.current.events = registryCache.current.events.concat(fresh);
+      registryCache.current.lastSequence = Math.max(...fresh.map((m) => Number(m.sequenceNumber || 0)));
+      setRegistryEvents(registryCache.current.events);
+    }
+    setRegistryError('');
+    setRegistryLoading(false);
+  }, [topics]);
+
+  const refreshRegistry = useCallback(() => {
+    loadRegistry().catch((err) => {
+      setRegistryError(err.message || 'Failed to read the registry');
+      setRegistryLoading(false);
+    });
+  }, [loadRegistry]);
 
   const loadData = useCallback(async () => {
     if (!topics.taskTopic || !topics.attTopic || !topics.reportTopic) {
@@ -337,9 +368,11 @@ export default function ObserverDashboard() {
     setAttMsgs(atts);
     setReportMsgs(reports);
     setRegistryMsgs(registry);
+    setNowMs(Date.now());
     setError('');
     setLastUpdatedAt(new Date().toISOString());
-  }, [topics]);
+    refreshRegistry();
+  }, [topics, refreshRegistry]);
 
   useEffect(() => {
     let cancelled = false;
@@ -410,16 +443,33 @@ export default function ObserverDashboard() {
     [reportMsgs, pipelineById]
   );
 
+  const telemetry = useMemo(() => {
+    if (registryLoading && !registryError) {
+      return null;
+    }
+    return computeTelemetry({
+      registryEvents,
+      taskEvents: taskMsgs,
+      attestationEvents: attMsgs,
+      reportEvents: reportMsgs,
+      nowMs,
+      lifecycleOptions: lifecycleConfig
+    });
+  }, [registryEvents, taskMsgs, attMsgs, reportMsgs, nowMs, lifecycleConfig, registryLoading, registryError]);
+
   const stats = useMemo(
     () => {
       const base = computeStats(taskMsgs, reportMsgs, pipelines);
-      const registered = computeRegisteredAgentCount(registryMsgs);
-      return {
-        ...base,
-        agentCount: registered || base.agentCount
-      };
+      // Agent count is the number of lifecycle-ACTIVE agents. The old hardcoded fallback of 7 is gone: if the registry
+      // cannot be read the dashboard says so instead of showing a made-up number.
+      const agentCount = telemetry && telemetry.counts.total > 0 ? telemetry.counts.active : 'unavailable';
+      let settled = 'unavailable';
+      if (telemetry && telemetry.settlementAgentActive) {
+        settled = telemetry.pipelines.filter((p) => p.settlement === 'SETTLED').length;
+      }
+      return { ...base, agentCount, pipeSettled: settled };
     },
-    [taskMsgs, reportMsgs, pipelines, registryMsgs]
+    [taskMsgs, reportMsgs, pipelines, telemetry]
   );
 
   const pipelineSnapshot = useMemo(
@@ -569,9 +619,25 @@ export default function ObserverDashboard() {
         >
           Pipeline & Logs
         </button>
+        <button
+          type="button"
+          className={activeTab === 'health' ? 'observerTabBtn active' : 'observerTabBtn'}
+          onClick={() => setActiveTab('health')}
+        >
+          Network Health
+        </button>
       </section>
 
-      {activeTab === 'reports' ? (
+      {activeTab === 'health' ? (
+        <NetworkHealth
+          telemetry={telemetry}
+          topics={topics}
+          loading={registryLoading}
+          error={registryError}
+          onRetry={refreshRegistry}
+          lifecycleConfig={lifecycleConfig}
+        />
+      ) : activeTab === 'reports' ? (
         <section className="postStream">
           {reportPosts.length === 0 ? (
             <article className="postCard emptyPost">

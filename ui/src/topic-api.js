@@ -68,6 +68,7 @@ function decodeRawMirrorMessages(rawMessages) {
       decoded.push({
         sequenceNumber: Number(msg.sequence_number || 0),
         consensusTimestamp: msg.consensus_timestamp,
+        payerAccountId: msg.payer_account_id || null,
         message: decodeMirrorMessage(msg.message)
       });
       continue;
@@ -78,6 +79,7 @@ function decodeRawMirrorMessages(rawMessages) {
       decoded.push({
         sequenceNumber: Number(msg.sequence_number || 0),
         consensusTimestamp: msg.consensus_timestamp,
+        payerAccountId: msg.payer_account_id || null,
         message: decodeMirrorMessage(msg.message)
       });
       continue;
@@ -88,7 +90,8 @@ function decodeRawMirrorMessages(rawMessages) {
         total,
         parts: new Map(),
         lastSequenceNumber: Number(msg.sequence_number || 0),
-        lastConsensusTimestamp: msg.consensus_timestamp
+        lastConsensusTimestamp: msg.consensus_timestamp,
+        payerAccountId: msg.payer_account_id || null
       });
     }
 
@@ -131,6 +134,7 @@ function decodeRawMirrorMessages(rawMessages) {
     decoded.push({
       sequenceNumber: entry.lastSequenceNumber,
       consensusTimestamp: entry.lastConsensusTimestamp,
+      payerAccountId: entry.payerAccountId || null,
       message: parsed
     });
 
@@ -156,6 +160,40 @@ export async function readTopicMessages(topicId, limit = 60) {
   return decodeRawMirrorMessages(data.messages || []);
 }
 
+// Reads messages with sequenceNumber > afterSequence in ascending order, following Mirror Node pagination.
+// Used for the registry, where heartbeats would push registrations out of a fixed "latest N" window.
+// Bounded by maxMessages. Returns ascending decoded messages.
+export async function readTopicSince(topicId, afterSequence = 0, maxMessages = 5000) {
+  if (!topicId) {
+    return [];
+  }
+  const base = getMirrorBase();
+  const params = new URLSearchParams();
+  params.set('limit', '100');
+  params.set('order', 'asc');
+  params.append('sequencenumber', `gt:${afterSequence}`);
+
+  let url = `${base}/api/v1/topics/${topicId}/messages?${params.toString()}`;
+  const raw = [];
+  let pages = 0;
+  const maxPages = Math.ceil(maxMessages / 100) + 1;
+  while (url && raw.length < maxMessages && pages < maxPages) {
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`Mirror request failed ${res.status}`);
+    }
+    const data = await res.json();
+    raw.push(...(data.messages || []));
+    pages += 1;
+    const next = data.links && data.links.next;
+    // `next` is an absolute path (/api/v1/...); in dev it must go through the /mirror proxy.
+    url = next ? `${base}${next}` : null;
+  }
+  const decoded = decodeRawMirrorMessages(raw);
+  decoded.sort((a, b) => Number(a.sequenceNumber || 0) - Number(b.sequenceNumber || 0));
+  return decoded;
+}
+
 export function getTopics() {
   return {
     taskTopic: import.meta.env.VITE_HCS_TASK_TOPIC || '',
@@ -163,4 +201,21 @@ export function getTopics() {
     reportTopic: import.meta.env.VITE_HCS_REPORT_TOPIC || '',
     registryTopic: import.meta.env.VITE_HCS_REGISTRY_TOPIC || ''
   };
+}
+
+export function getLifecycleConfig() {
+  const admins = String(import.meta.env.VITE_REGISTRY_ADMIN_ACCOUNTS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return {
+    adminAccounts: admins,
+    heartbeatMaxAgeSec: Number(import.meta.env.VITE_HEARTBEAT_MAX_AGE_SEC || 600),
+    // Without configured admin accounts the dashboard cannot authenticate claims, so it must not pretend to.
+    enforcePayer: admins.length > 0
+  };
+}
+
+export function hashscanBase() {
+  return String(import.meta.env.VITE_HASHSCAN_URL || 'https://hashscan.io/testnet').replace(/\/$/, '');
 }
