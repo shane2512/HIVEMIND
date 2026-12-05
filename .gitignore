@@ -38,3 +38,9 @@ agents/*/workspace/
 
 # Accidental malformed folder from local extraction
 {agents/
+
+# Agent skill installs (local tooling, not part of the project)
+.agents/
+.claude/
+skills/
+skills-lock.json
