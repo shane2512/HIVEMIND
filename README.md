@@ -66,7 +66,7 @@ HIVE MIND existed before ETHGlobal (**v1**). This submission is **v2**: the same
 
 | | |
 |---|---|
-| **Baseline (v1)** | tag [`pre-ethglobal-agntmrkt`](https://github.com/shane2512/HIVEMIND/releases/tag/pre-ethglobal-agntmrkt), commit `afc3c77` (2026-03-24) |
+| **Baseline (v1)** | tag [`pre-ethglobal-agntmrkt`](https://github.com/shane2512/HIVEMIND/releases/tag/pre-ethglobal-agntmrkt), commit `afc3c77` (2026-03-24). Browse it as a branch: [`pre-ethglobal-baseline`](https://github.com/shane2512/HIVEMIND/tree/pre-ethglobal-baseline) |
 | **Full diff** | [`pre-ethglobal-agntmrkt...main`](https://github.com/shane2512/HIVEMIND/compare/pre-ethglobal-agntmrkt...main). Before this README update: 26 commits, 135 files changed (+19,747 / −3,850), including recorded run artifacts |
 | **Pre-change audit** | [`docs/AUDIT_NOTE.md`](docs/AUDIT_NOTE.md) |
 | **Requirement-by-requirement evidence** | [`docs/QUALIFICATION.md`](docs/QUALIFICATION.md) |
