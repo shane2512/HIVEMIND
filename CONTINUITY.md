@@ -107,6 +107,13 @@ Commits after the baseline, in order (`git log --oneline pre-ethglobal-agntmrkt.
 ### E. External onboarding
 - `packages/hivemind-agent-onboard` 0.2.0: admin claim step, local validation before publishing, bounded waits for Mirror indexing, `status` using the plumber's reducer, `revoke`, stricter `doctor`.
 
+### F. Hedera Agent Kit v4 in the agent runtime
+- Before: the kit (v3) was initialized at startup and never called. The agents were plain Node loops.
+- Now: `agents/shared/scripts/hcs-publish-kit.js` publishes task attestations and heartbeats with the kit's `submit_topic_message_tool` (direct tool call, no LLM). If the kit call fails, the SDK publishes instead and the log says so. `HIVEMIND_AGENT_KIT_PUBLISH=false` turns it off.
+- `agents/shared/utils/hedera-agent.js` builds the v4 toolkit (`@hashgraph/hedera-agent-kit` 4.2.0, `@hiero-ledger/sdk` 2.91.0) with one allowed tool and a `RejectToolPolicy` over 13 fund- or account-moving tools. `tests/agent-kit-policy.test.mjs` uses the real kit and shows a transfer attempt is blocked.
+- Not routed through the kit: escrow calls, HTS association, NFT minting, topic reads. Those use the SDK, ethers and the Mirror Node.
+- Hedera AI Studio does not host long-running agents (it offers Agent Kit, Agent Lab, Agent Builder, the Network MCP Server and x402). The agents run on your own machine or server.
+
 ## 9. Before-versus-after table
 
 | Area | Before ETHGlobal | New version |
@@ -276,7 +283,16 @@ What I did not find: why the settlement agent logged `blocked (EVIDENCE_NOT_VERI
 **Network Health telemetry on live data (2026-12-05T10:25Z, `node scripts/telemetry-live.js`).** The script reads the four live topics (registry 1006, task 184, attestation 706, report 102 events) and runs the same `computeTelemetry` module the dashboard imports. Result: 10 agents (9 active, 1 pending: the rejected `ext-rogue-01`), 0 stale, 0 revoked; 52 completed pipelines, 1 failed task, 0 running, 0 stalled; queue depth 0; average duration 141 s; nothing marked unavailable.
 Settlement state across those 52 pipelines: 25 `SETTLED`, 20 `REFUNDED`, 5 `FUNDED` (never settled), 2 `PENDING`. I did not break the 20 refunds and 5 unsettled pipelines down by cause. The ones I know about are the seven backlog refunds described above and `2bd32b07`; the earlier duplicated agent sets probably account for many of the rest, but that is an expectation, not a checked result. They are part of the honest picture: the settlement path works for a verified, on-time pipeline, and it does not make every pipeline pay. Artifact: `artifacts/runs/telemetry-live-2026-12-05T10-25-42-850Z/telemetry.json`. I did not open the React tab in a browser.
 
-Still missing: a deployed dashboard URL and the demo video.
+Still missing: a deployed dashboard URL and the final motion-graphic video.
+
+**Single live run with Agent Kit v4 (2026-12-05, commit `c439863`).** One test token (`0.0.11747892`) was created with `npm run token:test:create` while one agent set and the external worker `ext-liquidity-02` were running. Evidence bundle: `artifacts/runs/pipeline-d1eb7d13-4727-4173-a123-50ffb88a4681/evidence.json`. Result for `pipeline-d1eb7d13-4727-4173-a123-50ffb88a4681`:
+- The watcher published the task bundle and the plumber the blueprint (excluding `ext-rogue-01`, `PENDING_CLAIM`). All five attestations (wallet-analyst, sentiment, external liquidity, risk-scorer, report-publisher) were logged as "Published via Hedera Agent Kit ... type: TASK_ATTESTATION". Risk score 38.
+- The settlement agent funded the escrow (`0xa20265075661f438427d97f15a186a45f0fa4429e278bbaa98e707935f25acda`), then published a `SETTLED` record at attestation topic sequence 854 with six releases: `ext-liquidity-02` `0xdd56ef36…cbb9`, `sentiment-01` `0x11992fd7…b089`, `wallet-analyst-01` `0xfa7395f3…9144`, `risk-scorer-01` `0x003d4d7c…8327`, `report-publisher-01` `0x73b353f5…11ae`, `plumber-01` `0x2feb5890…2f52`.
+- `npm run evidence:verify` on the bundle: `VERIFIED: 61 checks passed`.
+- Heartbeats from every agent and the external worker were also published through the kit. I opened the transaction hashes only through the settlement record, not individually on HashScan.
+- The demo recording ran a second pipeline, `pipeline-a3e121d8-b22f-4ae0-a6b9-055c1cb69b48` (token `0.0.11748058`): all five attestations through the kit, `SETTLED` record at sequence 874 with six releases, bundle verified with 61 checks. Its bundle is committed next to the first. The screen recording shows the dashboard following that run live; the video plays the 112 s run at 2.2x and says so on screen.
+- Two other runs happened while testing the recording (`pipeline-5d07a957-…` and `pipeline-c444281c-…`). Both settled; their bundles are not committed.
+- Earlier, under v3, a scratch topic `0.0.11747597` showed a 3024-byte message chunked into 3 chunks by the kit.
 
 ### Commit-pinned references
 
@@ -307,8 +323,8 @@ timeouts, restarts, Mirror Node outages). The fixes are enforced in code, not de
 - `ownershipProof.signature` is still a placeholder; identity relies on the HCS payer account.
 - Evidence builder does not bind attestations to the registered agent wallet (only to `senderId`).
 - The escrow trusts its verifier key.
-- `lifecycle:bootstrap` and the settlement agent have not been run against a real network.
-- Dashboard Network Health has been built but not viewed against live data.
+- Escrow, HTS and NFT actions still bypass the Agent Kit; only HCS publishing goes through it.
+- The settlement agent does not yet check the escrow deadline before releasing (see `docs/ROADMAP.md`).
 
 ## 15. Roadmap
 

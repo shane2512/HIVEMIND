@@ -328,6 +328,8 @@ export default function ObserverDashboard() {
   const [feedFilter, setFeedFilter] = useState('all');
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
   const [selectedPipelineId, setSelectedPipelineId] = useState('');
+  const seenPipelinesRef = useRef(null);
+  const pinnedRef = useRef(false);
   const [activeTab, setActiveTab] = useState('reports');
 
   const topics = useMemo(() => getTopics(), []);
@@ -422,7 +424,13 @@ export default function ObserverDashboard() {
 
     const preferred = pipelines.find((pipeline) => pipeline.status === 'ACTIVE') || pipelines[0];
     const hasSelected = pipelines.some((pipeline) => pipeline.pipelineId === selectedPipelineId);
-    if (!hasSelected) {
+    // Follow a pipeline that appears after the first load, unless the viewer picked one by hand.
+    const seen = seenPipelinesRef.current;
+    const fresh = seen ? pipelines.find((pipeline) => !seen.has(pipeline.pipelineId)) : null;
+    seenPipelinesRef.current = new Set(pipelines.map((pipeline) => pipeline.pipelineId));
+    if (fresh && !pinnedRef.current) {
+      setSelectedPipelineId(fresh.pipelineId);
+    } else if (!hasSelected) {
       setSelectedPipelineId(preferred.pipelineId);
     }
   }, [pipelines, selectedPipelineId]);
@@ -585,6 +593,7 @@ export default function ObserverDashboard() {
         pipelines={telemetry ? telemetry.pipelines : null}
         selectedId={selectedPipelineId}
         onSelect={(id) => {
+          pinnedRef.current = true;
           setSelectedPipelineId(id);
           setActiveTab('pipelines');
         }}
@@ -612,7 +621,7 @@ export default function ObserverDashboard() {
             <span>Pipeline</span>
             <select
               value={selectedPipelineId}
-              onChange={(e) => setSelectedPipelineId(e.target.value)}
+              onChange={(e) => { pinnedRef.current = true; setSelectedPipelineId(e.target.value); }}
               disabled={!pipelines.length}
             >
               {!pipelines.length ? <option value="">No pipelines</option> : null}

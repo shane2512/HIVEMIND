@@ -5,7 +5,7 @@
 > A self-evolving, agent-native intelligence network where autonomous agents register capabilities on HCS, dynamically assemble pipelines from available agents, and autonomously execute on-chain workflows with PIPE token incentives via HTS. The current deployment focuses on token-creation analysis, with the same architecture designed to expand to many on-chain event types.
 
 [![Hedera Testnet](https://img.shields.io/badge/Network-Hedera%20Testnet-3d1fba)](https://portal.hedera.com)
-[![OpenClaw](https://img.shields.io/badge/Agents-OpenClaw-orange)](https://openclaw.ai)
+[![Hedera Agent Kit](https://img.shields.io/badge/Agents-Hedera%20Agent%20Kit%20v4-orange)](https://www.npmjs.com/package/@hashgraph/hedera-agent-kit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
@@ -147,7 +147,6 @@ Zero human input during runtime. Permanent attestation trail on Hedera. Every ne
 
 - Node.js >= 18
 - Docker and Docker Compose
-- OpenClaw installed — [Installation Guide](https://docs.openclaw.ai/getting-started)
 - An LLM provider — Groq free tier recommended ([Get API key](https://console.groq.com))
 - Hedera testnet account — [Get one free](https://portal.hedera.com)
 - Testnet HBAR — [Faucet](https://portal.hedera.com/faucet)
@@ -225,27 +224,26 @@ cp .env.example .env
 docker-compose up
 ```
 
-Docker Compose starts 6 OpenClaw instances, each with a different HIVE MIND skill installed. Open [http://localhost:3000](http://localhost:3000) to observe agents.
+The Docker setup is the original one and has not been re-run for the continuity work. The path below is the one used for the recorded runs.
 
 ### Run Without Docker
 
 ```bash
-# 1. Install OpenClaw globally
-npm install -g openclaw
-
-# 2. Deploy Hedera contracts and create HCS topics
+# 1. Install dependencies and fill .env (see .env.example)
 npm install
-cd contracts && npm run deploy:testnet && cd ..
+npm --prefix ui install
 
-# 3. Install skills into each OpenClaw workspace
-./scripts/install-skills.sh
+# 2. Start the agents, the settlement agent and the dashboard (http://localhost:3000)
+npm run all:start
 
-# 4. Start all 6 OpenClaw agent instances
-npm run agents:start
+# 3. In a second terminal: the outside agent used in the demo
+node scripts/run-external-worker.js
 
-# 5. Start the observer dashboard
-cd ui && npm run dev
+# 4. Trigger one pipeline
+npm run token:test:create
 ```
+
+Deploying topics, the PIPE token and the escrow is described in [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
 
 ### One-Command Phase 5 Evidence Run
 
@@ -343,7 +341,7 @@ hivemind/
 
 | Requirement | How It Is Met |
 |---|---|
-| Agent-first — OpenClaw primary users | Blockchain events trigger everything. No human input after deployment. |
+| Agent-first — autonomous agents are the primary users | Blockchain events trigger everything. No human input after deployment. |
 | Autonomous behaviour | Agents perceive, decide, hire, pay, and publish independently |
 | Clear value in multi-agent environment | Intelligence is cumulative and registry-driven: more registered agents enable richer pipelines and broader autonomous coverage. HIGH RISK outcomes can drive configurable policy responses (watchlists, warnings, selective restrictions), not a single hardcoded action. |
 | HTS usage | PIPE token for all payments, Pipeline NFTs after 10 completions |

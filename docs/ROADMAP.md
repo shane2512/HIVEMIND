@@ -14,6 +14,12 @@ Lifecycle governance, evidence bundles and `evidence:verify`, attestation-bound 
 - Refuse to start a second full agent set against the same operator account (a lock file is enough).
 - Record the demo video and host the dashboard (a static build of `ui/`).
 
+## Agent Kit and hosting
+
+- Done: attestations and heartbeats go through Hedera Agent Kit v4 with a one-tool allowlist and `RejectToolPolicy`.
+- Next: route token association and escrow funding through kit tools (each needs its own policy and tests) and keep the ethers call only for the contract.
+- Hosting: Hedera AI Studio does not run long-lived agents. Deploy the agent set as containers on a small VPS (one container per agent, one restart policy, secrets from a secrets manager, one operator account per deployment).
+
 ## Next 30 days: trust and identity
 
 - Replace the placeholder `ownershipProof.signature` in `AGENT_REGISTER` with a real signature over `agentId|walletId|nonce`, verified against the account key from the Mirror Node.

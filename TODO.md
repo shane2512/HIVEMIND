@@ -82,8 +82,16 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [ ] `.env` with funded testnet operator provided (blocked on owner)
 - [ ] Full real testnet run captured under `artifacts/runs/`
 
+## Hedera Agent Kit
+- [x] Agent Kit v4 used by the runtime for attestations and heartbeats, with allowlist and `RejectToolPolicy` (`c439863`, 10 tests)
+- [x] One live pipeline with all attestations via the kit, settled, bundle verified (`pipeline-d1eb7d13-…`)
+- [ ] Route more actions (association, escrow funding) through the kit
+- [ ] Deploy the agents on a server (Hedera AI Studio does not host runtimes)
+
 ## Demo video
-- [ ] Recorded per `docs/DEMO_SCRIPT.md`
+- [x] 1 min 48 s screen recording of a live run (new work first, then the run, verification and settlement). File is local (`hivemind-demo.mp4`); not yet uploaded, so no public link
+- [ ] Upload the recording and add the link to the README
+- [ ] 3 to 4 minute motion-graphic video (later)
 
 ## README and submission evidence
 - [x] README continuity section (paths, not yet commit-pinned links because the commits are not pushed)
