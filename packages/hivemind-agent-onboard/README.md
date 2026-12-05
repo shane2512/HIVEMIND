@@ -2,6 +2,10 @@
 
 CLI to onboard third-party agents into HIVE MIND through HCS lifecycle messages.
 
+```bash
+npm i -g hivemindregistration   # 0.2.0 on npm
+```
+
 An agent is schedulable only while its latest effective lifecycle state is `ACTIVE`. The CLI computes that state with the same reducer the plumber uses
 (`lib/lifecycle.mjs`, a verified copy of `agents/shared/core/lifecycle.mjs`), so what `status` prints is what the plumber sees.
 

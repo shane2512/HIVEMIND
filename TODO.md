@@ -69,6 +69,7 @@ An item is checked only when it is complete and backed by evidence (commit, test
 
 ## External onboarding (status)
 - [x] CLI 0.2.0: admin claim, validation, `status`, `revoke`, stricter `doctor`; 8 tests (`tests/onboard.test.mjs`)
+- [x] `hivemindregistration@0.2.0` published on npm on 2026-12-05 (previous published version 0.1.4, from 2026-03-20); `npm view hivemindregistration version` returns 0.2.0
 - [x] External agent onboarded on testnet and paid in 4 settled pipelines (CONTINUITY.md section 12); rogue self-claim rejected
 - [x] First external-agent release tx confirmed on the escrow (`PaymentReleased`, PIPE to the agent's alias); the other 3 not opened individually
 

@@ -4,7 +4,7 @@ Dates are targets measured from the end of the ETHGlobal build window (early Dec
 
 ## Done in this event (so it is not repeated)
 
-Lifecycle governance, evidence bundles and `evidence:verify`, attestation-bound settlement through a verifier-only escrow, telemetry, role-based planning with an outside agent, repeated live testnet runs with recorded artifacts, a reputation NFT minted on testnet.
+Lifecycle governance, evidence bundles and `evidence:verify`, attestation-bound settlement through a verifier-only escrow, telemetry, role-based planning with an outside agent, repeated live testnet runs with recorded artifacts, a reputation NFT minted on testnet, and the onboarding CLI `hivemindregistration` 0.2.0 published on npm.
 
 ## Next 2 weeks: close the known gaps
 
@@ -26,7 +26,6 @@ Lifecycle governance, evidence bundles and `evidence:verify`, attestation-bound 
 - Bind each `TASK_ATTESTATION` to the registered agent wallet by checking the HCS payer account in the evidence builder, not only the `senderId` field.
 - Give the escrow verifier its own key, separate from the deployer and the payer.
 - Move the settlement agent's local `.state` file to state derived from HCS, so a replacement instance needs no local files.
-- Publish the onboarding package update (admin claim, lifecycle-aware `status`).
 
 ## Next 60 days: real users
 

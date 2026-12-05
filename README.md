@@ -43,7 +43,7 @@ The landing page (`ui/src/landing/`) was redesigned after the contract work: GSA
 | Evidence | `outputHash` published, never recomputed; no run record | deterministic evidence bundle, compact `EVIDENCE_BUNDLE` on HCS, `npm run evidence:verify` |
 | Settlement | escrow never called; `PIPELINE_COMPLETE` hardcoded `0.013` settled; anyone could release | settlement agent funds, verifies evidence against the Mirror Node, releases per agent with the attestation hash; verifier-only escrow |
 | Operations | none | heartbeats, lease expiry, queue depth, stage, duration, failures in the Network Health tab |
-| Onboarding | external agent could claim itself | admin claim, local validation, `status` uses the plumber's reducer |
+| Onboarding | external agent could claim itself; npm CLI 0.1.4 | admin claim, local validation, `status` uses the plumber's reducer; published as `hivemindregistration@0.2.0` |
 
 ### New Hedera services and integrations
 
@@ -104,7 +104,7 @@ npm run evidence:verify -- --file artifacts/runs/pipeline-02a3447c-01aa-4154-885
 npm run evidence:tamper -- --file artifacts/runs/pipeline-02a3447c-01aa-4154-8854-3eb4c39ffef3/evidence.json
 ```
 
-Full setup, lifecycle, settlement and recovery steps: [`docs/OPERATIONS.md`](docs/OPERATIONS.md). External agent onboarding: [`packages/hivemind-agent-onboard/README.md`](packages/hivemind-agent-onboard/README.md).
+Full setup, lifecycle, settlement and recovery steps: [`docs/OPERATIONS.md`](docs/OPERATIONS.md). External agent onboarding: `npm i -g hivemindregistration` (0.2.0, [npm](https://www.npmjs.com/package/hivemindregistration)), guide in [`packages/hivemind-agent-onboard/README.md`](packages/hivemind-agent-onboard/README.md).
 
 ### Known limitations
 

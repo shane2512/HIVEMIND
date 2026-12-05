@@ -106,6 +106,7 @@ Commits after the baseline, in order (`git log --oneline pre-ethglobal-agntmrkt.
 
 ### E. External onboarding
 - `packages/hivemind-agent-onboard` 0.2.0: admin claim step, local validation before publishing, bounded waits for Mirror indexing, `status` using the plumber's reducer, `revoke`, stricter `doctor`.
+  Published to npm as `hivemindregistration@0.2.0` on 2026-12-05 (the version before the event was 0.1.4, published 2026-03-20). Install: `npm i -g hivemindregistration`.
 
 ### F. Hedera Agent Kit v4 in the agent runtime
 - Before: the kit (v3) was initialized at startup and never called. The agents were plain Node loops.
