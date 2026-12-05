@@ -14,7 +14,20 @@ async function expectRevert(promise, message) {
   });
 }
 
+const HTS_ADDRESS = '0x0000000000000000000000000000000000000167';
+
+// Installs the TEST-ONLY MockHts bytecode at the HTS system contract address. responseCode 0 means SUCCESS.
+async function installMockHts(responseCode = 0) {
+  const Mock = await ethers.getContractFactory('MockHts');
+  const mock = await Mock.deploy();
+  await mock.waitForDeployment();
+  const runtime = await ethers.provider.getCode(await mock.getAddress());
+  await network.provider.send('hardhat_setCode', [HTS_ADDRESS, runtime]);
+  await network.provider.send('hardhat_setStorageAt', [HTS_ADDRESS, '0x0', ethers.toBeHex(responseCode, 32)]);
+}
+
 async function setup() {
+  await installMockHts(0);
   const [payer, verifier, stranger, walletA, walletB, walletP] = await ethers.getSigners();
   const Token = await ethers.getContractFactory('MockPipeToken');
   const token = await Token.deploy();
@@ -140,16 +153,7 @@ describe('PipeEscrow v2', () => {
   });
 
   describe('HTS association', () => {
-    const HTS = '0x0000000000000000000000000000000000000167';
-
-    async function installMockHts(responseCode) {
-      const Mock = await ethers.getContractFactory('MockHts');
-      const mock = await Mock.deploy();
-      await mock.waitForDeployment();
-      const runtime = await ethers.provider.getCode(await mock.getAddress());
-      await network.provider.send('hardhat_setCode', [HTS, runtime]);
-      await network.provider.send('hardhat_setStorageAt', [HTS, '0x0', ethers.toBeHex(responseCode, 32)]);
-    }
+    const HTS = HTS_ADDRESS;
 
     it('succeeds when the token service answers SUCCESS or ALREADY_ASSOCIATED', async () => {
       const s = await setup();
@@ -165,6 +169,32 @@ describe('PipeEscrow v2', () => {
       await expectRevert(s.escrow.associateWithToken(), 'Association failed');
       await network.provider.send('hardhat_setCode', [HTS, '0x']);
       await expectRevert(s.escrow.associateWithToken(), '');
+    });
+  });
+
+  describe('HTS payout failures are diagnosable and leave state consistent', () => {
+    it('a refused payout reverts with the HTS response code and the agent stays unpaid', async () => {
+      const s = await setup();
+      await s.escrow.fund('p1', s.ids, s.wallets, s.fees);
+      await installMockHts(167); // HTS answers with a non-success code
+      await expectRevert(s.escrow.connect(s.verifier).releasePayment('p1', 'agent-a', H1), 'HtsTransferFailed');
+      assert.equal((await s.escrow.getPayee('p1', 'agent-a')).paid, false);
+      await installMockHts(0);
+      await s.escrow.connect(s.verifier).releasePayment('p1', 'agent-a', H1);
+      assert.equal((await s.escrow.getPayee('p1', 'agent-a')).paid, true);
+    });
+
+    it('a refused refund reverts, so the pipeline is not marked timed out and can be retried', async () => {
+      const s = await setup();
+      await s.escrow.fund('p1', s.ids, s.wallets, s.fees);
+      await network.provider.send('evm_increaseTime', [601]);
+      await network.provider.send('evm_mine');
+      await installMockHts(167);
+      await expectRevert(s.escrow.claimTimeout('p1'), 'HtsTransferFailed');
+      assert.equal((await s.escrow.getPipelineSummary('p1')).status, 1n);
+      await installMockHts(0);
+      await s.escrow.claimTimeout('p1');
+      assert.equal((await s.escrow.getPipelineSummary('p1')).status, 4n);
     });
   });
 

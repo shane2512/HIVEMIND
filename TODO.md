@@ -18,8 +18,8 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [x] Mirror reads include payer account and are paginated (`hcs-read.js`, tests in `tests/hcs-read.test.mjs`, fake Mirror fixtures)
 - [x] Plumber selects only ACTIVE agents (`plumber-registry.js`, `plumber-loop.js`; exclusion tests in `tests/planner.test.mjs`)
 - [x] Heartbeat helper wired into watcher, plumber, workers, risk scorer, report publisher (unit tested with an injected publisher)
-- [ ] Heartbeats observed on a live testnet registry topic (needs `.env`)
-- [ ] Builtin agents bootstrapped into the lifecycle on testnet (`npm run lifecycle:bootstrap`, written but not yet run live)
+- [x] Heartbeats observed on a live testnet registry topic `0.0.11730408`
+- [x] Builtin agents bootstrapped into the lifecycle on testnet (24 events, registry sequence 1 to 24); the plumber schedules from `ACTIVE` state
 - [x] Planner exclusion tests (stale, revoked, unclaimed, healthy duplicate preferred, reactivation)
 - [ ] Lifecycle state shown in the dashboard (Phase 5)
 
@@ -27,9 +27,9 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [x] Canonical hashing used for new attestations (`phase4-utils.js` `publishTaskAttestation`); legacy hashes still verified
 - [x] Evidence bundle builder and schema doc (`agents/shared/core/evidence.mjs`, `docs/EVIDENCE_SCHEMA.md`)
 - [x] Compact evidence reference builder (size-checked); publishing wired into `report-publisher-loop.js` (not yet run live)
-- [ ] JSON artifact written by a real run under `artifacts/runs/` (needs live run)
+- [x] JSON artifact written by a real run: `artifacts/runs/pipeline-f313df05-0306-4d99-ac30-f0780a4e07f0/evidence.json`
 - [x] Verifier command `npm run evidence:verify` and tamper/mismatch unit tests (24 tests in `tests/evidence.test.mjs`, fixture HCS data)
-- [ ] Verifier run against real Mirror Node data (needs live run)
+- [x] Verifier run against real Mirror Node data: 61 checks passed; tampered copy fails 2 checks
 
 ## HCS publication and verification
 - [x] Idempotent evidence publish (`publishEvidenceRef` skips an existing `EVIDENCE_BUNDLE` with the same hash)
@@ -42,8 +42,9 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [x] Settlement decision logic and engine with fake-escrow tests: fund once, verify then release, partial, timeout refund, failed run, outage (`tests/settlement.test.mjs`)
 - [x] Duplicate completion idempotency tests (engine and contract)
 - [x] `PIPELINE_COMPLETE` no longer claims settlement it did not perform (real `allAttestationsVerified`, `totalPipeSettled: 0.000`)
-- [ ] Settlement agent run against a real testnet escrow (needs `.env`, PIPE token, funded and associated accounts)
-- [ ] Testnet escrow deployed, address recorded
+- [x] Settlement agent run against a real testnet escrow: 6 payments released, each bound to an attestation hash (`CONTINUITY.md` section 12)
+- [x] Testnet escrow deployed, address recorded (`0x008044A21c5917963A2cd75DF526e04F57876054`)
+- [x] Live defects found and fixed: `gt:0` Mirror query, HTS payout address form (alias vs long-zero), release gas estimation
 
 ## Pipeline NFT or reputation
 - [x] Reputation counted per pipeline template, minted with the evidence hash (engine + unit test with injected minter)

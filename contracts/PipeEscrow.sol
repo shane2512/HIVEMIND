@@ -57,6 +57,32 @@ contract PipeEscrow {
     event PipelineSettled(string pipelineId, uint256 timestamp);
     event TimeoutClaimed(string pipelineId, address payer, uint256 refundAmount);
 
+    address private constant HTS = address(0x167);
+    /// @dev HTS response code 22 = SUCCESS.
+    int64 private constant HTS_SUCCESS = 22;
+
+    /// @notice The Hedera Token Service refused a payout; `responseCode` is the HTS response code (see Hedera ResponseCodeEnum).
+    error HtsTransferFailed(int64 responseCode);
+
+    /// @dev Pays PIPE out of this contract's balance through the HTS system contract. On a live Hedera network the ERC20
+    ///      `transfer` facade reverted with empty data for contract-held balances (observed on testnet, 2026-12-04); the system
+    ///      contract call returns a response code instead, so failures are diagnosable.
+    function _payOut(address to, uint256 amount) private {
+        require(amount <= uint256(uint64(type(int64).max)), "Amount too large");
+        (bool ok, bytes memory result) = HTS.call(
+            abi.encodeWithSignature(
+                "transferToken(address,address,address,int64)",
+                address(pipeToken),
+                address(this),
+                to,
+                int64(uint64(amount))
+            )
+        );
+        require(ok, "HTS call failed");
+        int64 responseCode = abi.decode(result, (int64));
+        if (responseCode != HTS_SUCCESS) revert HtsTransferFailed(responseCode);
+    }
+
     modifier onlyVerifier() {
         require(msg.sender == verifier, "Only verifier");
         _;
@@ -143,8 +169,7 @@ contract PipeEscrow {
         p.pendingPayments -= 1;
         p.status = PipelineStatus.IN_PROGRESS;
 
-        bool ok = pipeToken.transfer(payee.wallet, payee.amount);
-        require(ok, "Token transfer failed");
+        _payOut(payee.wallet, payee.amount);
         emit PaymentReleased(pipelineId, agentId, payee.wallet, payee.amount, attestationHash);
 
         if (p.pendingPayments == 0) {
@@ -168,8 +193,7 @@ contract PipeEscrow {
         p.pendingPayments = 0;
 
         if (refund > 0) {
-            bool ok = pipeToken.transfer(p.payer, refund);
-            require(ok, "Refund failed");
+            _payOut(p.payer, refund);
         }
 
         emit TimeoutClaimed(pipelineId, p.payer, refund);

@@ -160,7 +160,58 @@ The escrow verifier is the operator's EVM address `0x5AD0F04D2C4Aa649888078eD206
 Operational finding recorded for honesty: during setup, free account-balance queries returned `BUSY` from all 7 testnet nodes (the SDK then reported `timeout exceeded`),
 while transactions and the JSON-RPC relay worked. The client in `agents/shared/hedera-client.js` is now bounded (`HEDERA_MAX_ATTEMPTS`, `HEDERA_REQUEST_TIMEOUT_MS`) and can be pinned with `HEDERA_NODES`.
 
-Still missing: lifecycle events on the new registry topic (as of the last Mirror Node read the topic was empty), any pipeline run, evidence bundle, settlement transaction, deployed dashboard URL.
+### First live pipeline (2026-12-04), and what it exposed
+
+A real token (`0.0.11741618`, tx `0.0.8065270@1796455266.884256654`) went through the whole pipeline on testnet using only lifecycle-`ACTIVE` agents:
+`TASK_BUNDLE` (task topic seq 1), `PIPELINE_BLUEPRINT` (seq 2, id `pipeline-7df8f7c2-b3eb-4871-8c80-317df29f97b6`), four `TASK_ATTESTATION` messages (attestation topic seq 1 to 4, risk score 56),
+`HIVE_REPORT` (report topic seq 1), the report publisher's attestation (seq 5), `EVIDENCE_BUNDLE` (seq 6), `SETTLEMENT_RECORD FUNDED` (seq 8), `PIPELINE_COMPLETE` (task topic seq 4).
+The escrow was funded on-chain (tx `0x8fb30be24b252d10e9e102ffcb86dc95da586ca17258e355032c23f8a31837cb`, 13000 PIPE units locked for 6 payees).
+
+**Defect found by this run:** `releasePayment` in the first escrow (`0xf44c0A5ff475B6062Da536479c83D04570a1a3b1`) reverts with empty data after about 128k gas
+(for example tx `0x0a9ea177890f5896fe2da665a1a5b765b15893a52a7f0376f0f14d2f297b9d07`, `status 0`). The Mirror Node shows no reason string, so the failing step is the ERC20 `transfer`
+facade call on a contract-held HTS balance (funding via `transferFrom` works). The mock-based hardhat tests could not reveal this because the mock is a plain ERC20.
+Fix in the repository: payouts now go through the HTS system contract `transferToken` (`PipeEscrow._payOut`), which returns a response code, and a refused payout reverts with
+`HtsTransferFailed(responseCode)`. Unit tests use a test-only HTS mock. This first diagnosis was incomplete: the payout call was not the (only) problem, see "Root cause and resolution" below.
+The first escrow still holds 13000 units for each of 4 funded pipelines (52000 units, 0.052 PIPE, test tokens). Its `claimTimeout` uses the same failing call, so these units are expected to stay locked.
+The old address is kept in `.env` as `PREVIOUS_PIPE_ESCROW_ADDRESS`. A new escrow must be deployed.
+
+**Root cause and resolution (verified on testnet).** A probe contract (`contracts/diagnostics/HtsProbe.sol`, run by `contracts/scripts/diagnose-hts-payout.js`) tried six payout variants:
+
+| Variant | HTS response |
+|---|---|
+| contract pays, receiver = operator **long-zero** address | 282 `INVALID_ALIAS_KEY` (this is what production hit) |
+| contract pays, receiver = operator **EVM alias** address | **22 SUCCESS** |
+| sender given as the contract's long-zero address | 15 |
+| ERC20 `transfer` facade | reverts without data |
+
+So the contract logic was right; the escrow client registered payees by long-zero address, which the token service rejects for ECDSA-aliased accounts. `agents/shared/escrow-client.js` now resolves each payee's
+`evm_address` from the Mirror Node (`resolvePayoutAddress`, 5 unit tests). The HTS-system-contract payout and the `HtsTransferFailed(code)` error stay, because they are what made the cause visible.
+
+**Escrow v2 (current):** `0x008044A21c5917963A2cd75DF526e04F57876054` (https://hashscan.io/testnet/contract/0x008044A21c5917963A2cd75DF526e04F57876054), association tx `0xfca34325b88af0b97fe9ad3e879098c8a9ecbfa4576b36b4a4aeec6b8d0572c4`.
+
+**Second live pipeline, one clean agent set (2026-12-05 host clock):** token `0.0.11741999` (tx `0.0.8065270@1796457290.942434600`), pipeline `pipeline-f313df05-0306-4d99-ac30-f0780a4e07f0`, risk score 38.
+Funding tx `0x3c14c6ac73554744a1aebfe5ff16b3ad00d43410faf5b37d1e70136d32a79661`. Six `PaymentReleased` events, each bound to that agent's attestation hash (the plumber's to the evidence bundle hash), all `error_message: null`:
+
+| Payee | Release tx |
+|---|---|
+| liquidity-01 | `0x58f739a42da2c9bbc8e0e4035b5ed867f5ee9b95c86895f63f755a636b561906` |
+| sentiment-01 | `0xbee2762f027dd982823d8e3f77de5a20e06d6c4044ea95799630238e76dc9d47` |
+| wallet-analyst-01 | `0x7a6957e58a6150a4dfc2f5b5f4474b2660026145fc0ed20cef7c80bf0f1d42cc` |
+| risk-scorer-01 | `0xe39231e22424d63392b7778b9be5211f395c61336a54d36e6264a2ddb32a3634` |
+| report-publisher-01 | `0x8ce89184b0ad8657c6aef3c711acbf97c2d43d2c0d9c9f86e4d5db6ccbb74dd9` |
+| plumber-01 | `0xd58a2220aa1a0dc4c80b632076c62e9d63eb6949b8bae61352936d5f0bed3dbf` |
+
+Evidence artifact: `artifacts/runs/pipeline-f313df05-0306-4d99-ac30-f0780a4e07f0/evidence.json` (written by the report publisher from HCS data). Message sequence numbers are in that file; the logs print receipt sequence numbers that differed by one for the blueprint, so the artifact is the reference.
+The first pipeline (`pipeline-7df8f7c2-…`) was funded on this escrow and later refunded by the timeout path; its `PaymentReleased` attempts had failed for the address reason above.
+
+**Operational mistake recorded:** earlier runs left four complete copies of the agent network running at once (40 processes, four settlement agents). That caused nonce collisions and duplicate pipelines. `kill-agents` found and stopped them; all later results above are from a single agent set.
+
+Lifecycle: 24 bootstrap events (registry seq 1 to 24) plus agent heartbeats are on `0.0.11730408`.
+**Independent verification (real data):** `npm run evidence:verify -- --file artifacts/runs/pipeline-f313df05-0306-4d99-ac30-f0780a4e07f0/evidence.json`
+printed `VERIFIED: 61 checks passed` (bundle hash `sha256:eea9e204c86de3685c3b214ef1e109a6c5d40a61d4638f174fd939ca6d971b7d`). The same command on a copy with the risk score edited from 38 to 1 printed
+`NOT VERIFIED: 2 of 61 checks failed` (`bundleHash` and `report:riskScore`, "38 vs attested 1"), exit code 1.
+
+Still missing: reputation NFT mint on testnet (needs 10 settled pipelines of the same template), a deployed dashboard URL, the demo video, a lifecycle-exclusion demo on testnet (stale and revoked agents), an external agent onboarded on testnet.
 
 ## 13. Why the work is substantive
 

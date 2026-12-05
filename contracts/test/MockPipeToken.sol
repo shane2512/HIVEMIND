@@ -22,6 +22,13 @@ contract MockPipeToken {
         return true;
     }
 
+    // Called by the MockHts test double, standing in for the HTS system contract moving a contract-held balance.
+    function htsMove(address from, address to, uint256 amount) external {
+        require(balanceOf[from] >= amount, "balance");
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
+    }
+
     function transferFrom(address from, address to, uint256 amount) external returns (bool) {
         require(balanceOf[from] >= amount, "balance");
         require(allowance[from][msg.sender] >= amount, "allowance");
