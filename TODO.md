@@ -68,13 +68,13 @@ An item is checked only when it is complete and backed by evidence (commit, test
 ## External onboarding (status)
 - [x] CLI 0.2.0: admin claim, validation, `status`, `revoke`, stricter `doctor`; 8 tests (`tests/onboard.test.mjs`)
 - [x] External agent onboarded on testnet and paid in 4 settled pipelines (CONTINUITY.md section 12); rogue self-claim rejected
-- [ ] Confirm the 4 external-agent release txs on the escrow contract (`PaymentReleased` logs)
+- [x] First external-agent release tx confirmed on the escrow (`PaymentReleased`, PIPE to the agent's alias); the other 3 not opened individually
 
 ## Tests
 - [x] Regression coverage for the original pipeline logic (`tests/regression.test.mjs`, `tests/planner.test.mjs`)
 - [x] Settlement failure and timeout tests (`tests/settlement.test.mjs`, `contracts/hardhat-tests`)
 - [x] Mirror indexing delay test (`tests/onboard.test.mjs`)
-- [x] `npm test`: 110 passed; `npm run test:contracts`: 14 passed (2026-12-04)
+- [x] `npm test`: 122 passed; `npm run test:contracts`: 16 passed (2026-12-05)
 
 ## Testnet deployment
 - [ ] `.env` with funded testnet operator provided (blocked on owner)

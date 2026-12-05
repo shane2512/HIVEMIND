@@ -93,6 +93,24 @@ The report publisher builds, writes and publishes the evidence automatically aft
    - HashScan `https://hashscan.io/testnet/contract/<PIPE_ESCROW_ADDRESS>` shows `PaymentReleased` events carrying the same hash.
    - Mirror Node: `GET /api/v1/contracts/<address>/results/logs`.
 
+### Extra commands (testnet)
+
+```bash
+npm run settlement:once -- --pipeline-id pipeline-...   # settle one pipeline without the long-running agent
+node scripts/lifecycle-demo.js                          # live revoke / stale / recover demo, writes artifacts/runs/lifecycle-demo-*/
+node scripts/external-agent-setup.js                    # create and PIPE-associate an external agent account (.env.external)
+node scripts/external-agent-demo.js                     # onboard it; shows a non-admin self-claim being rejected
+node scripts/run-external-worker.js                     # run the external liquidity agent (needs the network running)
+```
+
+Notes learned on testnet:
+- Run exactly one set of agents (`all:start` once). A second set shares the operator account, collides on transaction nonces and produces duplicate blueprints.
+- Escrow payees must be paid at their EVM alias address, not the long-zero form. `agents/shared/escrow-client.js` reads `evm_address` from the Mirror Node.
+- Each release uses an explicit gas limit (`ESCROW_RELEASE_GAS_LIMIT`, default 1200000) because the relay's estimate fails for the HTS precompile call.
+- `HEDERA_MAX_ATTEMPTS`, `HEDERA_REQUEST_TIMEOUT_MS` and optional `HEDERA_NODES` bound the SDK client when the testnet returns BUSY.
+- Consensus time can trail the sender's clock by about 30 s. Keep `HEARTBEAT_TTL_SEC` well above that.
+- To mint a reputation NFT sooner, set `PLUMBER_NFT_MINT_THRESHOLD` (default 10) lower; the count is per pipeline template.
+
 ## 7. Mirror Node verification by hand
 
 ```bash

@@ -128,8 +128,8 @@ after pushing, use `https://github.com/shane2512/HIVEMIND/blob/<commit>/<path>` 
 
 | Command | Result | Date (host clock) |
 |---|---|---|
-| `npm test` | **110 passed, 0 failed** (lifecycle 23, evidence 24, settlement 22, planner 10, telemetry 9, onboarding 8, Mirror reads 6, regression 5, heartbeat 3) | 2026-12-04 |
-| `npm run test:contracts` | **14 passed, 0 failed** (PipeEscrow v2 on the hardhat network) | 2026-12-04 |
+| `npm test` | **122 passed, 0 failed** (re-run 2026-12-05 after the role-map and onboarding changes; the per-file split below was counted at 110 on 2026-12-04: lifecycle 23, evidence 24, settlement 22, planner 10, telemetry 9, onboarding 8, Mirror reads 6, regression 5, heartbeat 3) | 2026-12-05 |
+| `npm run test:contracts` | **16 passed, 0 failed** (PipeEscrow v2 on the hardhat network) | 2026-12-04 |
 | `npm run build` in `ui/` | exit 0, 791 modules transformed (before the onboarding commit; the UI did not change after) | 2026-12-04 |
 | `node --check` on all new and changed `.js`/`.mjs` files | 0 failures (checked per phase) | 2026-12-04 |
 
@@ -250,7 +250,7 @@ Four pipelines then completed and were settled on the attestation topic `0.0.117
 | `pipeline-4f565ebf-…` | `sha256:b64b6296…52ef` | `0x621f2a88…524d` |
 
 `npm run evidence:verify` printed `VERIFIED: 61 checks passed` for all four bundles (the check list includes `agent:ext-liquidity-02:*`).
-I read the settlement records from the Mirror Node. I did not open each release tx on the escrow contract, so the `PaymentReleased` events and the recipient alias address for these four are not independently confirmed here (they were for `pipeline-f313df05-…`).
+I read the settlement records from the Mirror Node and opened the first release tx (`0x2aef4f53…a133`, `/contracts/results/<hash>`): result `SUCCESS`, a `PaymentReleased` log carrying agent id `ext-liquidity-02`, pipeline `pipeline-02a3447c-…` and attestation hash `b5672d64…aa6d`, and a PIPE transfer of 1000 units from the escrow (`0.0.11741768`) to `0x9b2ab641…bf33`. That address is the `evm_address` of account `0.0.11742224` on the Mirror Node, and the account's PIPE balance there was 19000 units. The other three release txs were not opened individually.
 **Operational mistake, again:** `kill-agents` found 20 processes, i.e. two full agent sets, so the task `task-13787b95-…` produced two blueprints (`4d0eaa6e`, `4f565ebf`). No pipeline got two settlement records, but two settlement agents sharing one operator account is the nonce-collision setup described above. Run one set.
 
 Still missing: reputation NFT mint on testnet (needs 10 settled pipelines of the same template), a deployed dashboard URL, the demo video.
@@ -264,7 +264,7 @@ timeouts, restarts, Mirror Node outages). The fixes are enforced in code, not de
 
 ## 14. Not yet done
 
-- Live testnet run, deployed escrow address, token IDs, HCS evidence links, `artifacts/runs/` bundles, demo video, deployment URL.
+- Demo video, deployed dashboard URL, reputation NFT mint on testnet. (The live testnet run, escrow address, token IDs and `artifacts/runs/` bundles are recorded in section 12.)
 - `ownershipProof.signature` is still a placeholder; identity relies on the HCS payer account.
 - Evidence builder does not bind attestations to the registered agent wallet (only to `senderId`).
 - The escrow trusts its verifier key.
