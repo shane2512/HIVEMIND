@@ -27,7 +27,7 @@ An item is checked only when it is complete and backed by evidence (commit, test
 - [x] Canonical hashing used for new attestations (`phase4-utils.js` `publishTaskAttestation`); legacy hashes still verified
 - [x] Evidence bundle builder and schema doc (`agents/shared/core/evidence.mjs`, `docs/EVIDENCE_SCHEMA.md`)
 - [x] Compact evidence reference builder (size-checked); publishing wired into `report-publisher-loop.js` (not yet run live)
-- [x] JSON artifact written by a real run: `artifacts/runs/pipeline-f313df05-0306-4d99-ac30-f0780a4e07f0/evidence.json`
+- [x] JSON artifacts written by real runs, committed: 13 bundles under `artifacts/runs/pipeline-*/evidence.json` (for example `pipeline-02a3447c-01aa-4154-8854-3eb4c39ffef3`). The first bundle, `pipeline-f313df05-…`, was never committed and is gone (see CONTINUITY.md section 12)
 - [x] Verifier command `npm run evidence:verify` and tamper/mismatch unit tests (24 tests in `tests/evidence.test.mjs`, fixture HCS data)
 - [x] Verifier run against real Mirror Node data: 61 checks passed; tampered copy fails 2 checks
 

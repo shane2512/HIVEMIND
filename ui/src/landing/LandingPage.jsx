@@ -444,7 +444,7 @@ export default function LandingPage() {
             <figure>
               <figcaption>Original bundle</figcaption>
               <pre tabIndex={0}><code>{`$ npm run evidence:verify
-pipeline pipeline-f313df05-…  status=COMPLETED
+pipeline pipeline-02a3447c-…  status=COMPLETED
 VERIFIED: 61 checks passed`}</code></pre>
             </figure>
             <figure className="is-fail">

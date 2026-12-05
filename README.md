@@ -14,7 +14,11 @@
 
 HIVE MIND is an existing Hedera-native project being substantially extended for ETHGlobal. This submission is not a resubmission of the previous version.
 
-Status: in progress. Full detail and evidence live in [`CONTINUITY.md`](CONTINUITY.md); the pre-change audit is in [`docs/AUDIT_NOTE.md`](docs/AUDIT_NOTE.md); progress is tracked in [`TODO.md`](TODO.md).
+Status: code, tests, live testnet evidence and documentation are complete. The demo video and a hosted dashboard URL are the open items ([`TODO.md`](TODO.md)).
+Full detail and evidence live in [`CONTINUITY.md`](CONTINUITY.md); the pre-change audit is in [`docs/AUDIT_NOTE.md`](docs/AUDIT_NOTE.md).
+How each hackathon requirement is met, with the evidence for it: [`docs/QUALIFICATION.md`](docs/QUALIFICATION.md).
+
+**Diff against the baseline:** [`pre-ethglobal-agntmrkt...main`](https://github.com/shane2512/HIVEMIND/compare/pre-ethglobal-agntmrkt...main). 21 commits, 125 files changed (+18,213 / -1,683), which includes the recorded run artifacts under `artifacts/runs/`. Run `git log --oneline pre-ethglobal-agntmrkt..HEAD` for the list.
 
 ### Before ETHGlobal
 
@@ -41,16 +45,38 @@ The landing page (`ui/src/landing/`) was redesigned after the contract work: GSA
 | Operations | none | heartbeats, lease expiry, queue depth, stage, duration, failures in the Network Health tab |
 | Onboarding | external agent could claim itself | admin claim, local validation, `status` uses the plumber's reducer |
 
-### Verification links (paths; add `https://github.com/shane2512/HIVEMIND/blob/<commit>/` after pushing)
+### New Hedera services and integrations
 
-- Baseline commit/tag: `afc3c77` / `pre-ethglobal-agntmrkt`
-- Lifecycle implementation: `agents/shared/core/lifecycle.mjs`, `agents/shared/scripts/plumber-registry.js`, `agents/shared/scripts/heartbeat.js`
-- Evidence schema and verifier: `docs/EVIDENCE_SCHEMA.md`, `agents/shared/core/evidence.mjs`, `scripts/evidence-verify.js`
-- Settlement changes: `contracts/PipeEscrow.sol`, `agents/shared/core/settlement.mjs`, `agents/shared/scripts/settlement-engine.js`
-- Dashboard telemetry: `agents/shared/core/telemetry.mjs`, `ui/src/components/NetworkHealth.jsx`
-- Tests: `tests/*.test.mjs`, `contracts/hardhat-tests/PipeEscrow.test.js`
-- HCS evidence, contract/token/topic evidence, demo: not recorded yet
-- `CONTINUITY.md`, `docs/ARCHITECTURE_BEFORE_AFTER.md`, `docs/OPERATIONS.md`, `docs/DEMO_SCRIPT.md`, `docs/ROADMAP.md`
+The original build used HCS (topics), HTS (the PIPE token and a Pipeline NFT collection), the Smart Contract Service (an escrow contract) and the Mirror Node. Newly integrated in this event:
+
+| Service | New use | Where |
+|---|---|---|
+| HTS system contract (precompile `0x167`) | The escrow pays agents in PIPE by calling the HTS system contract from Solidity, to each agent's EVM alias address. An ERC-20 facade call was tried first and reverted on testnet. | [`contracts/PipeEscrow.sol`](https://github.com/shane2512/HIVEMIND/blob/99352ea/contracts/PipeEscrow.sol) |
+| Smart Contract Service, Mirror Node contract endpoints | Settlement is proven from `/contracts/results/<tx>` and `PaymentReleased` logs, not from a log line. | [`agents/shared/escrow-client.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/escrow-client.js) |
+| Hedera accounts and HTS token association | A third-party agent runs on its own ECDSA account associated with PIPE and is paid there. | [`scripts/external-agent-setup.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/scripts/external-agent-setup.js) |
+| HCS as an authenticated state source | The HCS payer account (not a self-declared field) decides who may claim or revoke an agent, and lease expiry uses consensus time. | [`agents/shared/core/lifecycle.mjs`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/core/lifecycle.mjs) |
+| HTS NFT minting | The reputation NFT is now minted by the settlement agent from verified settlements and has been minted on testnet (serial 1). | [`agents/shared/scripts/settlement-engine.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/scripts/settlement-engine.js) |
+
+### Deployment and traction
+
+- **Deployed on Hedera testnet only.** Topics, the PIPE token, the NFT collection and the escrow contract are listed in [`CONTINUITY.md`](CONTINUITY.md) section 12 with HashScan links. Nothing is on mainnet.
+- **Recorded run:** 52 pipelines completed on testnet (25 settled, 20 refunded, 5 funded but never settled), 61 evidence checks per bundle, and one reputation NFT. Bundles are in `artifacts/runs/`.
+- **No external users yet.** The one third-party agent (`ext-liquidity-02`) was onboarded and run by the maintainer to prove the path; it is not evidence of adoption. The next step toward real users is in the roadmap.
+
+### Roadmap
+
+Short version (full version in [`docs/ROADMAP.md`](docs/ROADMAP.md)): signed ownership proofs and wallet-bound attestations, a separate verifier key, a settlement agent that checks the escrow deadline before releasing, a hosted dashboard, and an outside-agent pilot. Mainnet is a later, funded step.
+
+### Verification links (pinned to commit `99352ea`)
+
+- Baseline commit and tag: `afc3c77`, [`pre-ethglobal-agntmrkt`](https://github.com/shane2512/HIVEMIND/releases/tag/pre-ethglobal-agntmrkt)
+- Lifecycle: [`lifecycle.mjs`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/core/lifecycle.mjs), [`plumber-registry.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/scripts/plumber-registry.js), [`heartbeat.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/scripts/heartbeat.js)
+- Evidence: [`EVIDENCE_SCHEMA.md`](https://github.com/shane2512/HIVEMIND/blob/99352ea/docs/EVIDENCE_SCHEMA.md), [`evidence.mjs`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/core/evidence.mjs), [`evidence-verify.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/scripts/evidence-verify.js)
+- Settlement: [`PipeEscrow.sol`](https://github.com/shane2512/HIVEMIND/blob/99352ea/contracts/PipeEscrow.sol), [`settlement.mjs`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/core/settlement.mjs), [`settlement-engine.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/scripts/settlement-engine.js)
+- Telemetry and dashboard: [`telemetry.mjs`](https://github.com/shane2512/HIVEMIND/blob/99352ea/agents/shared/core/telemetry.mjs), [`PipelineGraph.jsx`](https://github.com/shane2512/HIVEMIND/blob/99352ea/ui/src/observer/PipelineGraph.jsx)
+- Tests: [`tests/`](https://github.com/shane2512/HIVEMIND/tree/99352ea/tests), [`PipeEscrow.test.js`](https://github.com/shane2512/HIVEMIND/blob/99352ea/contracts/hardhat-tests/PipeEscrow.test.js)
+- On-chain evidence (topic IDs, token IDs, transaction hashes, artifact paths): [`CONTINUITY.md`](CONTINUITY.md) section 12
+- Other docs: [`ARCHITECTURE_BEFORE_AFTER.md`](docs/ARCHITECTURE_BEFORE_AFTER.md), [`OPERATIONS.md`](docs/OPERATIONS.md), [`DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), [`ROADMAP.md`](docs/ROADMAP.md), [`QUALIFICATION.md`](docs/QUALIFICATION.md)
 
 ### Why Hedera, and what is real
 
@@ -63,15 +89,23 @@ HTS carries PIPE and the Pipeline NFT. The EVM escrow holds funds until the sett
 npm ci
 npm test                       # unit tests, no network
 npm run test:contracts         # escrow v2 on the hardhat network
-npm run evidence:verify -- --file artifacts/runs/<pipelineId>/evidence.json   # needs a real run and .env
+# Re-verify a recorded run against the public Mirror Node (a bundle committed in this repo):
+npm run evidence:verify -- --file artifacts/runs/pipeline-02a3447c-01aa-4154-8854-3eb4c39ffef3/evidence.json
+# Edit a copy and watch the verifier reject it:
+npm run evidence:tamper -- --file artifacts/runs/pipeline-02a3447c-01aa-4154-8854-3eb4c39ffef3/evidence.json
 ```
 
 Full setup, lifecycle, settlement and recovery steps: [`docs/OPERATIONS.md`](docs/OPERATIONS.md). External agent onboarding: [`packages/hivemind-agent-onboard/README.md`](packages/hivemind-agent-onboard/README.md).
 
 ### Known limitations
 
-The escrow trusts its verifier key; `ownershipProof.signature` is still a placeholder (identity uses the HCS payer account); evidence does not bind attestations to the registered agent wallet yet;
-live testnet evidence is missing. Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+- The escrow trusts a single verifier key.
+- `ownershipProof.signature` is still a placeholder; identity uses the HCS payer account.
+- Evidence binds attestations to the sender id, not yet to the registered agent wallet.
+- Settlement does not pay every pipeline: of 52 recorded runs, 20 were refunded and 5 never settled. One release reverted because it arrived two seconds after the escrow deadline.
+- Testnet only, with no outside users yet.
+
+Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ---
 

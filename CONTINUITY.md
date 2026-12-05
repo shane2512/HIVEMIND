@@ -210,6 +210,8 @@ Lifecycle: 24 bootstrap events (registry seq 1 to 24) plus agent heartbeats are 
 **Independent verification (real data):** `npm run evidence:verify -- --file artifacts/runs/pipeline-f313df05-0306-4d99-ac30-f0780a4e07f0/evidence.json`
 printed `VERIFIED: 61 checks passed` (bundle hash `sha256:eea9e204c86de3685c3b214ef1e109a6c5d40a61d4638f174fd939ca6d971b7d`). The same command on a copy with the risk score edited from 38 to 1 printed
 `NOT VERIFIED: 2 of 61 checks failed` (`bundleHash` and `report:riskScore`, "38 vs attested 1"), exit code 1.
+**Correction (2026-12-05):** the bundle file `artifacts/runs/pipeline-f313df05-…/evidence.json` that these two runs used is not in the repository and no longer exists on the machine (the run folder is empty and was never committed), so the results above cannot be re-run from the repository.
+The same two checks were repeated on a committed bundle, `pipeline-02a3447c-01aa-4154-8854-3eb4c39ffef3` (it includes the outside agent): `VERIFIED: 61 checks passed` for the original, and for a copy with the risk score edited from 38 to 1 (`npm run evidence:tamper`) `FAIL bundleHash`, `FAIL report:riskScore (38 vs attested 1)` and `NOT VERIFIED: 2 of 61 checks failed`, exit code 1.
 
 **Live lifecycle demo (2026-12-05, no agents running, `node scripts/lifecycle-demo.js`, artifact `artifacts/runs/lifecycle-demo-2026-12-05T08-02-54-582Z/lifecycle-demo.json`).**
 Each step publishes real registry events, re-reads the registry from the Mirror Node, derives states with the production reducer and asks the production planner for a pipeline:

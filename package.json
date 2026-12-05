@@ -32,6 +32,7 @@
     "settlement:once": "node scripts/settle-once.js",
     "evidence:build": "node scripts/evidence-build.js",
     "evidence:verify": "node scripts/evidence-verify.js",
+    "evidence:tamper": "node scripts/evidence-tamper.js",
     "lifecycle:bootstrap": "node scripts/lifecycle-bootstrap.js",
     "lifecycle:status": "node scripts/lifecycle-status.js",
     "agent:lifecycle": "node scripts/agent-lifecycle.js",
