@@ -26,7 +26,6 @@ export default function ObserverPage() {
         <nav className="lp-nav-inner" aria-label="Primary">
           <Link className="lp-brand" to="/">HIVE MIND</Link>
           <ul className="lp-nav-links">
-            <li><Link to="/">Overview</Link></li>
             <li><a href="#observer-content">Dashboard</a></li>
             <li>
               <a href="https://github.com/shane2512/HIVEMIND/blob/main/CONTINUITY.md" target="_blank" rel="noreferrer">Evidence log</a>

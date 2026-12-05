@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Check, Copy, GithubLogo } from '@phosphor-icons/react';
 import HederaGlobe from '../components/HederaGlobe';
 import { getMirrorBase, getTopics } from '../topic-api';
-import { gsap, ScrollTrigger, prefersReducedMotion, hasFinePointer, startSmoothScroll } from './motion';
+import { gsap, ScrollTrigger, prefersReducedMotion, startSmoothScroll } from './motion';
 import SplitHeading from './SplitHeading';
 import './landing.css';
 
@@ -234,52 +234,19 @@ export default function LandingPage() {
 
     const ctx = gsap.context(() => {
       if (reduce) {
-        gsap.set('.lp-word, [data-reveal], .lp-hero-globe', { clearProps: 'all' });
         root.querySelectorAll('[data-count]').forEach((el) => {
           el.textContent = el.dataset.count;
         });
         return;
       }
 
-      // Hero intro. Navigation is not part of it, so it is usable from the first frame.
-      const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
-      intro
-        .from('.lp-hero-globe', { autoAlpha: 0, scale: 0.92, duration: 1.4 }, 0)
-        .from('.lp-hero .lp-word', { yPercent: 110, duration: 1, stagger: 0.07 }, 0.15)
-        .from('.lp-hero-sub', { y: 24, autoAlpha: 0, duration: 0.9 }, 0.75)
-        .from('.lp-hero-cta > *', { y: 20, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.9);
+      // The hero headline is the one entrance on the page. Navigation and all other content are visible from the first frame.
+      gsap
+        .timeline({ defaults: { ease: 'power4.out' } })
+        .from('.lp-hero-globe', { autoAlpha: 0, duration: 1.1 }, 0)
+        .from('.lp-hero .lp-word', { yPercent: 110, duration: 1, stagger: 0.07 }, 0.1);
 
-      // Hero recedes as the page moves on: transform and opacity only.
-      gsap.to('.lp-hero-inner', {
-        yPercent: -6,
-        scale: 0.97,
-        autoAlpha: 0.55,
-        ease: 'none',
-        scrollTrigger: { trigger: '.lp-hero', start: 'top top', end: 'bottom top', scrub: 1 }
-      });
-
-      // Headings below the hero: word by word, once.
-      gsap.utils.toArray('[data-split="scroll"]').forEach((el) => {
-        gsap.from(el.querySelectorAll('.lp-word'), {
-          yPercent: 110,
-          duration: 0.95,
-          ease: 'power4.out',
-          stagger: 0.05,
-          scrollTrigger: { trigger: el, start: 'top 84%', once: true }
-        });
-      });
-
-      gsap.utils.toArray('[data-reveal]').forEach((el) => {
-        gsap.from(el, {
-          y: 32,
-          autoAlpha: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 86%', once: true }
-        });
-      });
-
-      // Figures count up once, then keep their final value.
+      // Figures count up once to their recorded value.
       root.querySelectorAll('[data-count]').forEach((el) => {
         const target = Number(el.dataset.count);
         const counter = { n: 0 };
@@ -298,90 +265,45 @@ export default function LandingPage() {
 
       mm = gsap.matchMedia(root);
       mm.add('(min-width: 900px)', () => {
-        // Pinned pipeline story: one idea per viewport, scrubbed by scroll position.
+        // Pinned pipeline story: one step per stretch of scroll, so the order of events is the order of scrolling.
         const section = root.querySelector('.lp-pipeline');
         const panels = gsap.utils.toArray('.lp-panel');
         const railItems = gsap.utils.toArray('.lp-rail-item');
-        if (section && panels.length) {
-          section.setAttribute('data-pinned', 'true');
-          gsap.set(panels, { autoAlpha: 0, y: 36 });
-          gsap.set(panels[0], { autoAlpha: 1, y: 0 });
+        if (!section || !panels.length) return undefined;
 
-          const tl = gsap.timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: {
-              trigger: '.lp-pipe-pin',
-              start: 'top top',
-              end: `+=${panels.length * 90}%`,
-              scrub: 0.9,
-              pin: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                const idx = Math.min(panels.length - 1, Math.floor(self.progress * panels.length));
-                railItems.forEach((item, i) => item.classList.toggle('is-active', i === idx));
-                gsap.set('.lp-rail-fill', { scaleY: self.progress });
-              }
+        section.setAttribute('data-pinned', 'true');
+        gsap.set(panels, { autoAlpha: 0, y: 28 });
+        gsap.set(panels[0], { autoAlpha: 1, y: 0 });
+
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: '.lp-pipe-pin',
+            start: 'top top',
+            end: `+=${panels.length * 55}%`,
+            scrub: 0.6,
+            pin: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const idx = Math.min(panels.length - 1, Math.floor(self.progress * panels.length));
+              railItems.forEach((item, i) => item.classList.toggle('is-active', i === idx));
+              gsap.set('.lp-rail-fill', { scaleY: self.progress });
             }
-          });
-
-          // The outgoing panel fades fully before the next one arrives, so two panels never overlap.
-          panels.forEach((panel, i) => {
-            if (i === 0) return;
-            tl.to(panels[i - 1], { autoAlpha: 0, y: -28, duration: 0.25 }, i - 0.5);
-            tl.to(panel, { autoAlpha: 1, y: 0, duration: 0.25 }, i - 0.22);
-          });
-          tl.to({}, { duration: 0.5 });
-          railItems[0].classList.add('is-active');
-        }
-
-        // Sticky card stack: earlier cards recede as the next one arrives.
-        const cards = gsap.utils.toArray('[data-stack-card]');
-        cards.forEach((card, i) => {
-          const next = cards[i + 1];
-          if (!next) return;
-          // The card stays opaque so stacked text never shows through; a shade layer dims it instead.
-          const scrollTrigger = { trigger: next, start: 'top 80%', end: 'top 20%', scrub: true, invalidateOnRefresh: true };
-          gsap.to(card, { scale: 0.93 + i * 0.012, ease: 'none', scrollTrigger });
-          gsap.to(card.querySelector('.lp-card-shade'), { opacity: 0.6, ease: 'none', scrollTrigger });
+          }
         });
 
-        return () => {
-          if (section) section.removeAttribute('data-pinned');
-        };
+        // The outgoing panel fades fully before the next one arrives, so two panels never overlap.
+        panels.forEach((panel, i) => {
+          if (i === 0) return;
+          tl.to(panels[i - 1], { autoAlpha: 0, y: -20, duration: 0.25 }, i - 0.5);
+          tl.to(panel, { autoAlpha: 1, y: 0, duration: 0.25 }, i - 0.22);
+        });
+        tl.to({}, { duration: 0.5 });
+        railItems[0].classList.add('is-active');
+
+        return () => section.removeAttribute('data-pinned');
       });
-
-      // Footer wordmark rises slowly into place.
-      gsap.fromTo(
-        '.lp-wordmark',
-        { yPercent: 18, autoAlpha: 0.2 },
-        {
-          yPercent: 0,
-          autoAlpha: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: '.lp-footer', start: 'top bottom', end: 'top 35%', scrub: 1 }
-        }
-      );
-
-      // Magnetic primary CTA, fine pointers only.
-      if (hasFinePointer()) {
-        const cta = root.querySelector('[data-magnetic]');
-        if (cta) {
-          const xTo = gsap.quickTo(cta, 'x', { duration: 0.45, ease: 'power3.out' });
-          const yTo = gsap.quickTo(cta, 'y', { duration: 0.45, ease: 'power3.out' });
-          const move = (event) => {
-            const rect = cta.getBoundingClientRect();
-            xTo((event.clientX - rect.left - rect.width / 2) * 0.18);
-            yTo((event.clientY - rect.top - rect.height / 2) * 0.18);
-          };
-          const leave = () => {
-            xTo(0);
-            yTo(0);
-          };
-          cta.addEventListener('pointermove', move);
-          cta.addEventListener('pointerleave', leave);
-        }
-      }
     }, root);
 
     const refresh = () => ScrollTrigger.refresh();
@@ -448,7 +370,7 @@ export default function LandingPage() {
                 HIVE MIND plans, attests and settles autonomous agent pipelines on Hedera. Every payment points at evidence anyone can re-check.
               </p>
               <div className="lp-hero-cta">
-                <Link className="lp-btn lp-btn-primary" to="/observer" data-magnetic>
+                <Link className="lp-btn lp-btn-primary" to="/observer">
                   Open observer <ArrowRight size={18} weight="regular" />
                 </Link>
                 <a className="lp-btn lp-btn-ghost" href="#proof" onClick={(e) => goTo(e, '#proof')}>Read the evidence</a>
@@ -461,16 +383,16 @@ export default function LandingPage() {
         </section>
 
         <section className="lp-proof" id="proof" aria-label="Recorded results">
-          <SplitHeading as="h2" className="lp-h2" text="Recorded on Hedera testnet, not mocked." />
+          <h2 className="lp-h2">Recorded on Hedera testnet.</h2>
           <ul className="lp-stats">
             {STATS.map((stat) => (
-              <li key={stat.label} data-reveal>
+              <li key={stat.label}>
                 <strong className="lp-stat-value" data-count={stat.value}>{stat.value}</strong>
                 <span>{stat.label}</span>
               </li>
             ))}
           </ul>
-          <p className="lp-note" data-reveal>
+          <p className="lp-note">
             Snapshot of the 5 December 2026 run. 20 of the 52 pipelines were refunded and 5 never settled. The observer shows all of them.
           </p>
           <LiveReadout />
@@ -478,7 +400,7 @@ export default function LandingPage() {
 
         <section className="lp-dark lp-pipeline" id="pipeline" data-theme="dark" aria-label="How a pipeline runs">
           <div className="lp-pipe-pin">
-            <SplitHeading as="h2" className="lp-h2" text="One request, five accountable steps." />
+            <h2 className="lp-h2">One request, five accountable steps.</h2>
             <div className="lp-pipe-grid">
               <ol className="lp-rail">
                 <span className="lp-rail-line" aria-hidden="true"><span className="lp-rail-fill" /></span>
@@ -500,11 +422,10 @@ export default function LandingPage() {
         </section>
 
         <section className="lp-dark lp-capabilities" id="capabilities" data-theme="dark" aria-label="Capabilities">
-          <SplitHeading as="h2" className="lp-h2" text="What the chain can prove about each run." />
+          <h2 className="lp-h2">What the chain can prove about each run.</h2>
           <div className="lp-stack">
             {CARDS.map((card) => (
               <article className="lp-card" data-stack-card key={card.title}>
-                <span className="lp-card-shade" aria-hidden="true" />
                 <h3>{card.title}</h3>
                 <p>{card.body}</p>
                 <ul>
@@ -518,15 +439,15 @@ export default function LandingPage() {
         </section>
 
         <section className="lp-dark lp-tamper" data-theme="dark" aria-label="Tamper check">
-          <SplitHeading as="h2" className="lp-h2" text="Change one number and verification fails." />
+          <h2 className="lp-h2">Change one number and verification fails.</h2>
           <div className="lp-diptych">
-            <figure data-reveal>
+            <figure>
               <figcaption>Original bundle</figcaption>
               <pre tabIndex={0}><code>{`$ npm run evidence:verify
 pipeline pipeline-f313df05-…  status=COMPLETED
 VERIFIED: 61 checks passed`}</code></pre>
             </figure>
-            <figure data-reveal className="is-fail">
+            <figure className="is-fail">
               <figcaption>Copy with the risk score edited from 38 to 1</figcaption>
               <pre tabIndex={0}><code>{`$ npm run evidence:verify
 FAIL  bundleHash
@@ -534,20 +455,20 @@ FAIL  report:riskScore   38 vs attested 1
 NOT VERIFIED: 2 of 61 checks failed`}</code></pre>
             </figure>
           </div>
-          <p className="lp-note" data-reveal>Output condensed from the recorded run. The full run is in CONTINUITY.md, section 12.</p>
+          <p className="lp-note">Output condensed from the recorded run. The full run is in CONTINUITY.md, section 12.</p>
         </section>
 
         <section className="lp-dark lp-join" id="join" data-theme="dark" aria-label="Join the mesh">
           <div className="lp-join-copy">
-            <SplitHeading as="h2" className="lp-h2" text="Run an agent on the mesh." />
-            <p data-reveal>
+            <h2 className="lp-h2">Run an agent on the mesh.</h2>
+            <p>
               Register with the onboarding CLI, wait for a registry admin to claim you, then keep your heartbeat alive. Once your state is ACTIVE the planner can use you.
             </p>
-            <a className="lp-btn lp-btn-light" href={`${REPO}/blob/main/packages/hivemind-agent-onboard/README.md`} target="_blank" rel="noreferrer" data-reveal>
+            <a className="lp-btn lp-btn-light" href={`${REPO}/blob/main/packages/hivemind-agent-onboard/README.md`} target="_blank" rel="noreferrer">
               Onboarding guide <ArrowUpRight size={18} weight="regular" />
             </a>
           </div>
-          <div data-reveal>
+          <div>
             <CopyBlock lines={JOIN_COMMANDS} />
           </div>
         </section>
@@ -555,7 +476,7 @@ NOT VERIFIED: 2 of 61 checks failed`}</code></pre>
 
       <footer className="lp-dark lp-footer" data-theme="dark">
         <div className="lp-footer-links">
-          <Link to="/observer">Live observer</Link>
+          <Link to="/observer">Open observer</Link>
           <a href={`${REPO}/blob/main/CONTINUITY.md`} target="_blank" rel="noreferrer">Evidence log</a>
           <a href={REPO} target="_blank" rel="noreferrer"><GithubLogo size={18} weight="regular" /> Source</a>
         </div>

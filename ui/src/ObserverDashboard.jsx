@@ -1,11 +1,10 @@
-﻿import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import StatsBar from './components/StatsBar';
 import HCSFeed from './components/HCSFeed';
 import PipelineFlow from './components/PipelineFlow';
 import NetworkHealth from './components/NetworkHealth';
 import RunStrip from './observer/RunStrip';
-import SplitHeading from './landing/SplitHeading';
-import { gsap, prefersReducedMotion } from './landing/motion';
+
 import { getTopics, getLifecycleConfig, readTopicMessages, readTopicSince } from './topic-api';
 import { computeTelemetry } from '@hivemind-core/telemetry.mjs';
 
@@ -280,6 +279,7 @@ function buildReportPosts(reportMsgs, pipelineById) {
         postedAt: msg.message?.timestamp || null,
         sequenceNumber: msg.sequenceNumber,
         narrative: enhancedNarrative,
+        source: payload.reasoning && payload.reasoning.source ? payload.reasoning.source : 'unknown',
         tags: [
           `risk:${riskLabel.toLowerCase()}`,
           `score:${Number.isFinite(riskScore) ? riskScore : 'n/a'}`,
@@ -540,36 +540,6 @@ export default function ObserverDashboard() {
     ? `Updated ${new Date(lastUpdatedAt).toLocaleTimeString()}`
     : 'Connecting to the Mirror Node';
 
-  // Page entrance, once. Under reduced motion everything is simply visible.
-  useLayoutEffect(() => {
-    if (prefersReducedMotion() || !rootRef.current) return undefined;
-    const ctx = gsap.context(() => {
-      gsap
-        .timeline({ defaults: { ease: 'power4.out' } })
-        .from('.obsH1 .lp-word', { yPercent: 110, duration: 0.95, stagger: 0.08 }, 0)
-        .from('.obsTitle p', { y: 18, autoAlpha: 0, duration: 0.8 }, 0.35)
-        .from('.obsStatus > *', { y: 14, autoAlpha: 0, duration: 0.7, stagger: 0.08 }, 0.45)
-        .from('.statsBar .statCard', { y: 22, autoAlpha: 0, duration: 0.8, stagger: 0.06 }, 0.5)
-        .from('.runStrip', { y: 18, autoAlpha: 0, duration: 0.8 }, 0.8);
-    }, rootRef);
-    return () => ctx.revert();
-  }, []);
-
-  // Each tab fades its blocks in as a short staggered sequence, so the change of view reads as one movement.
-  useLayoutEffect(() => {
-    if (prefersReducedMotion() || !rootRef.current) return undefined;
-    const ctx = gsap.context(() => {
-      gsap.from('.obsPane > *', {
-        y: 18,
-        autoAlpha: 0,
-        duration: 0.65,
-        ease: 'power3.out',
-        stagger: { amount: 0.4 },
-        clearProps: 'transform,opacity,visibility'
-      });
-    }, rootRef);
-    return () => ctx.revert();
-  }, [activeTab]);
 
   const refreshNow = () => loadData().catch((err) => setError(err.message || 'Failed to load topic data'));
 
@@ -577,7 +547,7 @@ export default function ObserverDashboard() {
     <main className="obsMain" id="observer-content" ref={rootRef}>
       <header className="obsHead">
         <div className="obsTitle">
-          <SplitHeading as="h1" delayed className="obsH1" text="Live observer" />
+          <h1 className="obsH1">Live observer</h1>
           <p>Read-only view of the Hedera topics: pipelines, attestations, reports and settlement.</p>
         </div>
         <div className="obsStatus">
@@ -693,13 +663,9 @@ export default function ObserverDashboard() {
                     <footer className="postMeta">
                       <span>posted {toReadableTime(post.postedAt)}</span>
                       <span>seq {post.sequenceNumber}</span>
-                      <span>{post.plannerMode}</span>
+                      <span>planner {post.plannerMode}</span>
+                      <span>narrative {post.source}</span>
                     </footer>
-                    <div className="postTags">
-                      {post.tags.map((tag) => (
-                        <span key={`${post.id}-${tag}`}>{tag}</span>
-                      ))}
-                    </div>
                   </div>
                 </article>
               ))
@@ -710,7 +676,6 @@ export default function ObserverDashboard() {
             <section className="pipelineTiming panel">
               <header className="panelHeader">
                 <h2>Pipeline timing</h2>
-                <span className="pill">{selectedPipeline ? selectedPipeline.pipelineId : 'none'}</span>
               </header>
               <div className="pipelineTimingGrid">
                 <div>

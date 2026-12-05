@@ -236,8 +236,7 @@ export default function PipelineFlow({ pipeline }) {
   return (
     <section className="panel flowPanel">
       <header className="panelHeader">
-        <h2>Pipeline React Flow</h2>
-        <span className="pill">{pipeline.pipelineId}</span>
+        <h2>Pipeline graph</h2>
       </header>
 
       <div className="reactFlowWrap">
