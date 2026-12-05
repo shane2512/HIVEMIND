@@ -48,7 +48,8 @@ An item is checked only when it is complete and backed by evidence (commit, test
 
 ## Pipeline NFT or reputation
 - [x] Reputation counted per pipeline template, minted with the evidence hash (engine + unit test with injected minter)
-- [ ] Reputation NFT minted on testnet
+- [x] Reputation NFT minted on testnet (collection `0.0.11730434`, serial 1, after the 10th settled pipeline of one template)
+- [ ] Investigate the one reverted release on `pipeline-2bd32b07-…` (tx `0x6dfd83ef…2414`)
 
 ## Dashboard telemetry
 - [ ] Lifecycle status per agent

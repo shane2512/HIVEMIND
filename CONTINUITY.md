@@ -253,7 +253,14 @@ Four pipelines then completed and were settled on the attestation topic `0.0.117
 I read the settlement records from the Mirror Node and opened the first release tx (`0x2aef4f53…a133`, `/contracts/results/<hash>`): result `SUCCESS`, a `PaymentReleased` log carrying agent id `ext-liquidity-02`, pipeline `pipeline-02a3447c-…` and attestation hash `b5672d64…aa6d`, and a PIPE transfer of 1000 units from the escrow (`0.0.11741768`) to `0x9b2ab641…bf33`. That address is the `evm_address` of account `0.0.11742224` on the Mirror Node, and the account's PIPE balance there was 19000 units. The other three release txs were not opened individually.
 **Operational mistake, again:** `kill-agents` found 20 processes, i.e. two full agent sets, so the task `task-13787b95-…` produced two blueprints (`4d0eaa6e`, `4f565ebf`). No pipeline got two settlement records, but two settlement agents sharing one operator account is the nonce-collision setup described above. Run one set.
 
-Still missing: reputation NFT mint on testnet (needs 10 settled pipelines of the same template), a deployed dashboard URL, the demo video.
+**Reputation NFT minted on testnet (2026-12-05).** Settlement state held 9 settled pipelines for template `sha256:ca4ae8e8…8ea0` (threshold 10, not lowered). After restarting one agent set, the settlement agent settled `pipeline-5d543d84-e372-4459-b271-7d731a9d64be`, the 10th of that template, and logged `Minted pipeline NFT serial: 1`.
+Mirror Node for collection `0.0.11730434`: serial 1, owner `0.0.8065270`, `TOKENMINT` transaction `0.0.8065270-1796464539-384032540`, consensus `1796464570.799966104`, metadata `{"p":"pipeline-5d543d84-…","c":10,"t":1796464543}` (pipeline id, count 10, timestamp). https://hashscan.io/testnet/token/0.0.11730434/1
+`npm run evidence:verify` exit code 0 on `artifacts/runs/pipeline-5d543d84-…/evidence.json`.
+The mint is per template and fired once (`mintedTemplates`); later settled pipelines of that template do not mint again.
+The same run settled `9a6eb894`, `141ce4e3`, `84cf4d44`, `5e03034c`, `b2be81c8`, `b4c38fa8`, `ce1bd9fe` and `ca16aa0e`, and refunded seven older unfinished pipelines from earlier runs (`timeout-refund`: the full 12000 units back to the operator). The refunds are the settlement agent replaying a backlog it had not processed, not new failures.
+**One unexplained failure:** `settle failed for pipeline-2bd32b07-…: transaction execution reverted` (tx `0x6dfd83ef…2414`, gas used 28653, no logs). That pipeline was later refunded by timeout. I did not investigate the revert reason. Before this, many `blocked (EVIDENCE_NOT_VERIFIED)` lines appeared while the Mirror Node was catching up. Those cleared by themselves.
+
+Still missing: a deployed dashboard URL and the demo video.
 
 ## 13. Why the work is substantive
 
@@ -264,7 +271,7 @@ timeouts, restarts, Mirror Node outages). The fixes are enforced in code, not de
 
 ## 14. Not yet done
 
-- Demo video, deployed dashboard URL, reputation NFT mint on testnet. (The live testnet run, escrow address, token IDs and `artifacts/runs/` bundles are recorded in section 12.)
+- Demo video, deployed dashboard URL. (The live testnet run, escrow address, token IDs and `artifacts/runs/` bundles are recorded in section 12.)
 - `ownershipProof.signature` is still a placeholder; identity relies on the HCS payer account.
 - Evidence builder does not bind attestations to the registered agent wallet (only to `senderId`).
 - The escrow trusts its verifier key.

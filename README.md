@@ -28,7 +28,7 @@ an observer dashboard and an external onboarding package. Testnet topic IDs from
 Lifecycle governance, verifiable evidence bundles, attestation-bound PIPE settlement, operational telemetry and lifecycle-aware external onboarding.
 Code and tests are complete (122 unit tests and 16 contract tests pass, see `CONTINUITY.md` section 11).
 The features have been run on Hedera testnet: full pipelines with per-agent PIPE payments, evidence bundles that pass `npm run evidence:verify` (61 checks), a lifecycle demo (revoke, stale, recover), and an external agent (`ext-liquidity-02`) that was scheduled, attested and paid in four settled pipelines.
-Transaction hashes, topic and token IDs, and artifact paths are in `CONTINUITY.md` section 12. Not done: reputation NFT mint on testnet, a deployed dashboard URL, a demo video (see `TODO.md`).
+Transaction hashes, topic and token IDs, and artifact paths are in `CONTINUITY.md` section 12. A reputation NFT (collection `0.0.11730434`, serial 1) was minted after the 10th settled pipeline of one template. Not done: a deployed dashboard URL and a demo video (see `TODO.md`).
 
 ### Before/after summary
 
