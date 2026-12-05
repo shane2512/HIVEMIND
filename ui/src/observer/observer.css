@@ -1204,20 +1204,93 @@
 /* ---------- latest run, verified in the browser ---------- */
 
 .obs .lrv {
-  display: grid;
-  gap: 18px;
-  padding: 24px;
+  display: block;
+  padding: 0;
   border-radius: 20px;
   border: 1px solid var(--o-line);
   background: var(--o-surface);
 }
 
+/* The whole header row is the button that opens the evidence. */
 .lrvHead {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   flex-wrap: wrap;
+  padding: 20px 24px;
+  border-radius: 20px;
+  list-style: none;
+  cursor: pointer;
+  transition-property: background-color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--o-ease);
+}
+
+.lrvHead::-webkit-details-marker {
+  display: none;
+}
+
+.lrvHead:hover {
+  background: rgba(16, 18, 22, 0.03);
+}
+
+.lrvTitle {
+  min-width: 0;
+}
+
+.lrvRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lrvToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--o-ink);
+}
+
+.lrvToggle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -2px;
+  transition-property: rotate, translate;
+  transition-duration: 160ms;
+  transition-timing-function: var(--o-ease);
+}
+
+.lrv[open] .lrvToggle::after {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+
+.lrv[open] .lrvHead {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: 1px solid var(--o-line);
+}
+
+.lrvBody {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lrvHead,
+  .lrvToggle::after {
+    transition-duration: 0.01ms;
+  }
 }
 
 .lrvHead h2 {

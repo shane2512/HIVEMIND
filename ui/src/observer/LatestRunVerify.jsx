@@ -37,6 +37,12 @@ export default function LatestRunVerify({ attMsgs, topics, selectedPipelineId, o
 
   const [state, setState] = useState({ phase: 'idle' });
   const [attempt, setAttempt] = useState(0);
+  // Closed by default so the page stays short. A failed or errored verification opens itself, so a problem is never hidden.
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (state.phase === 'error' || (state.phase === 'done' && !state.result.ok)) setOpen(true);
+  }, [state]);
 
   useEffect(() => {
     if (!target) return undefined;
@@ -83,15 +89,25 @@ export default function LatestRunVerify({ attMsgs, topics, selectedPipelineId, o
   else verdict = { kind: 'busy', text: 'Waiting' };
 
   return (
-    <section className="lrv panel" aria-label="Latest verified run" aria-busy={state.phase === 'verifying'}>
-      <div className="lrvHead">
-        <div>
+    <details
+      className="lrv panel"
+      aria-label="Latest verified run"
+      aria-busy={state.phase === 'verifying'}
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary className="lrvHead">
+        <div className="lrvTitle">
           <p className="lrvEyebrow">{isLatest ? 'Latest run' : 'Selected run'}{when ? `, finished ${when.toLocaleString()}` : ''}</p>
           <h2>{ref.pipelineId}</h2>
         </div>
-        <p className={`lrvVerdict lrv-${verdict.kind}`} role="status" aria-live="polite">{verdict.text}</p>
-      </div>
+        <div className="lrvRight">
+          <p className={`lrvVerdict lrv-${verdict.kind}`} role="status" aria-live="polite">{verdict.text}</p>
+          <span className="lrvToggle">{open ? 'Hide evidence' : 'Show evidence'}</span>
+        </div>
+      </summary>
 
+      <div className="lrvBody">
       <p className="lrvNote">
         Your browser rebuilt this run from public Hedera Mirror Node data and re-checked every message hash. Nothing comes from the machine that ran the agents, so this works after they stop.
       </p>
@@ -166,6 +182,7 @@ export default function LatestRunVerify({ attMsgs, topics, selectedPipelineId, o
           </button>
         ) : null}
       </div>
-    </section>
+      </div>
+    </details>
   );
 }
