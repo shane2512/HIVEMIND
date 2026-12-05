@@ -1,16 +1,16 @@
 /*
   HIVE MIND landing page.
-  Direction: cold-luxury silver for the first screens, one scroll-driven hand-off into graphite for the story.
+  Direction: graphite from the first screen to the footer, with a silver globe as the single bright object. The observer uses the same theme.
   Shape system: pills for controls, 20px panels, 12px inner surfaces (outer = inner + 8px padding).
   Accent: one cobalt, used for focus, the active pipeline step and links. Type: Geist and Geist Mono, self-hosted.
 */
 
 .lp-root {
-  --lp-bg: #f2f3f4;
-  --lp-ink: #101216;
-  --lp-muted: #565c66;
-  --lp-line: rgba(16, 18, 22, 0.12);
-  --lp-accent: #2748e8;
+  --lp-bg: #0d0f12;
+  --lp-ink: #eceef1;
+  --lp-muted: #9aa1ab;
+  --lp-line: rgba(236, 238, 241, 0.13);
+  --lp-accent: #86a2ff;
   --lp-dark-bg: #0d0f12;
   --lp-dark-surface: #14171c;
   --lp-dark-ink: #eceef1;
@@ -94,10 +94,10 @@
   gap: 24px;
   border-radius: 999px;
   border: 1px solid var(--lp-line);
-  background: rgba(244, 245, 246, 0.74);
+  background: rgba(20, 23, 28, 0.74);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 10px 30px -18px rgba(16, 18, 22, 0.35);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.8);
   transition-property: background-color, border-color, color;
   transition-duration: 300ms;
   transition-timing-function: var(--lp-ease);
@@ -143,7 +143,7 @@
 
 .lp-nav-links a:hover {
   color: var(--lp-ink);
-  background: rgba(16, 18, 22, 0.06);
+  background: rgba(236, 238, 241, 0.08);
 }
 
 .lp-nav.on-dark .lp-nav-links a:hover {
@@ -195,11 +195,11 @@
 
 .lp-btn-primary {
   background: var(--lp-ink);
-  color: #f6f7f8;
+  color: var(--lp-bg);
 }
 
 .lp-btn-primary:hover {
-  background: #232830;
+  background: #ffffff;
 }
 
 .lp-btn-ghost {
@@ -209,14 +209,14 @@
 }
 
 .lp-btn-ghost:hover {
-  background: rgba(16, 18, 22, 0.05);
+  background: rgba(236, 238, 241, 0.07);
 }
 
 .lp-btn-nav {
   min-height: 40px;
   padding: 0 18px;
   background: var(--lp-ink);
-  color: #f6f7f8;
+  color: var(--lp-bg);
   font-size: 14px;
 }
 
@@ -281,6 +281,7 @@
   padding: 92px 24px 48px;
   display: flex;
   align-items: center;
+  background: radial-gradient(60% 55% at 74% 46%, rgba(236, 238, 241, 0.07), transparent 70%);
 }
 
 .lp-hero-inner {
@@ -325,8 +326,8 @@
   inset: 78% 12% -6%;
   z-index: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(16, 18, 22, 0.22), transparent);
-  filter: blur(14px);
+  background: radial-gradient(closest-side, rgba(236, 238, 241, 0.13), transparent);
+  filter: blur(18px);
   pointer-events: none;
 }
 
@@ -409,10 +410,9 @@
 }
 
 .lp-pipeline {
-  border-radius: 40px 40px 0 0;
-  margin-top: -40px;
   position: relative;
   z-index: 2;
+  border-top: 1px solid var(--lp-dark-line);
 }
 
 .lp-pipeline {
@@ -829,7 +829,7 @@
     padding: 12px;
     border-radius: 20px;
     border: 1px solid var(--lp-line);
-    background: rgba(244, 245, 246, 0.95);
+    background: rgba(20, 23, 28, 0.96);
   }
 
   .lp-nav.on-dark .lp-mobile.open {

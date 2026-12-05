@@ -185,8 +185,13 @@ export default function LandingPage() {
   // Progressive enhancement: content is fully visible until this class is set.
   useLayoutEffect(() => {
     const html = document.documentElement;
+    const previousBackground = document.body.style.background;
     html.classList.add('lp-js');
-    return () => html.classList.remove('lp-js');
+    document.body.style.background = '#0d0f12';
+    return () => {
+      html.classList.remove('lp-js');
+      document.body.style.background = previousBackground;
+    };
   }, []);
 
   // Pause the WebGL globe when it is offscreen.
