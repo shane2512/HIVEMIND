@@ -1,0 +1,1017 @@
+/*
+  Observer: the working view of the same system as the landing page.
+  Graphite surfaces, Geist and Geist Mono, one cobalt accent. Pills for controls, 20px panels, 12px inner surfaces.
+  Status colors (settled, refunded, failed) are semantic and only appear on data, never on chrome.
+  Native scrolling on purpose: this page has inner scroll areas and is read, not performed.
+*/
+
+.obs {
+  --o-bg: #0d0f12;
+  --o-surface: #14171c;
+  --o-surface-2: #191d23;
+  --o-ink: #eceef1;
+  --o-muted: #9aa1ab;
+  --o-line: rgba(236, 238, 241, 0.12);
+  --o-accent: #86a2ff;
+  --o-good: #7fd6a4;
+  --o-warn: #e5b567;
+  --o-bad: #ff8a80;
+  --o-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  min-height: 100dvh;
+  background: var(--o-bg);
+  color: var(--o-ink);
+
+  /* React Flow reads these. */
+  --flow-node-text: #eceef1;
+  --flow-grid-color: rgba(236, 238, 241, 0.09);
+  --flow-edge-color: rgba(154, 161, 171, 0.7);
+  --flow-node-done-bg: rgba(127, 214, 164, 0.1);
+  --flow-node-done-border: rgba(127, 214, 164, 0.55);
+  --flow-node-done-shadow: transparent;
+  --flow-node-active-bg: rgba(134, 162, 255, 0.14);
+  --flow-node-active-border: #86a2ff;
+  --flow-node-active-shadow: transparent;
+  --flow-node-active-glow: rgba(134, 162, 255, 0.0);
+  --flow-node-pending-bg: #191d23;
+  --flow-node-pending-border: rgba(236, 238, 241, 0.2);
+}
+
+.obs ::selection {
+  background: rgba(134, 162, 255, 0.35);
+}
+
+.obs :focus-visible {
+  outline: 2px solid var(--o-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.obs .lp-nav-links a:hover,
+.obs .lp-brand {
+  color: var(--lp-dark-ink);
+}
+
+/* ---------- layout ---------- */
+
+.obsMain {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 120px 24px 120px;
+  display: grid;
+  gap: 40px;
+}
+
+.obsHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.obsTitle {
+  display: grid;
+  gap: 20px;
+}
+
+.obsH1 {
+  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+
+.obsTitle p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--o-muted);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.obsStatus {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.obsUpdated {
+  color: var(--o-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- buttons ---------- */
+
+.obsBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: scale, background-color, color, border-color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--o-ease);
+}
+
+.obsBtn:active {
+  scale: 0.96;
+}
+
+.obsBtn-solid {
+  background: var(--o-ink);
+  color: var(--o-bg);
+}
+
+.obsBtn-solid:hover {
+  background: #ffffff;
+}
+
+.obsBtn-ghost {
+  border-color: var(--o-line);
+  background: transparent;
+  color: var(--o-ink);
+}
+
+.obsBtn-ghost:hover {
+  background: rgba(236, 238, 241, 0.07);
+}
+
+/* ---------- stats ---------- */
+
+.obs .statsBar {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0;
+}
+
+.obs .statCard {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 24px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.obs .statCard + .statCard {
+  border-left: 1px solid var(--o-line);
+}
+
+.obs .statCard:first-child {
+  padding-left: 0;
+}
+
+.obs .statValue {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--o-ink);
+  overflow-wrap: anywhere;
+  min-height: 1em;
+}
+
+/* Words such as "unavailable" or the planner name are not figures, so they use the body face at a readable size. */
+.obs .statValue[data-kind='text'] {
+  font-family: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: normal;
+}
+
+.obs .statLabel {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--o-muted);
+}
+
+/* ---------- recent runs ---------- */
+
+.runStrip {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--o-line);
+  background: var(--o-surface);
+}
+
+.runStripHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.runStripHead h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.runLegend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+  color: var(--o-muted);
+}
+
+.runLegend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.runLegend li::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--tick, var(--o-muted));
+}
+
+.rs-settled { --tick: var(--o-good); }
+.rs-refunded { --tick: var(--o-warn); }
+.rs-failed { --tick: var(--o-bad); }
+.rs-open { --tick: rgba(236, 238, 241, 0.28); }
+
+.runTicks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(8px, 1fr);
+  gap: 5px;
+  align-items: end;
+}
+
+.runTicks li {
+  display: flex;
+}
+
+.runTick {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--tick);
+  cursor: pointer;
+  transform-origin: bottom;
+  transition-property: scale, opacity, box-shadow;
+  transition-duration: 180ms;
+  transition-timing-function: var(--o-ease);
+}
+
+.runTick:hover {
+  scale: 1 1.18;
+}
+
+.runTick.is-selected {
+  box-shadow: 0 0 0 2px var(--o-bg), 0 0 0 4px var(--o-accent);
+}
+
+/* ---------- toolbar ---------- */
+
+.obsToolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.obsTabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--o-line);
+  background: var(--o-surface);
+}
+
+.obsTabThumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 999px;
+  background: var(--o-ink);
+  translate: calc(var(--i, 0) * 100%) 0;
+  transition: translate 320ms var(--o-ease);
+}
+
+.obsTab {
+  position: relative;
+  z-index: 1;
+  min-height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--o-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 220ms var(--o-ease);
+}
+
+.obsTab:hover {
+  color: var(--o-ink);
+}
+
+.obsTab.active,
+.obsTab.active:hover {
+  color: var(--o-bg);
+}
+
+.obsControls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.obsField {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--o-muted);
+}
+
+.obsField select {
+  min-height: 40px;
+  max-width: 230px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--o-line);
+  background: var(--o-surface);
+  color: var(--o-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.obsField select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.obsSwitch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--o-muted);
+  cursor: pointer;
+}
+
+.obsSwitch input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.obsSwitchTrack {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(236, 238, 241, 0.16);
+  transition: background-color 200ms var(--o-ease);
+}
+
+.obsSwitchTrack::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--o-ink);
+  transition: translate 200ms var(--o-ease);
+}
+
+.obsSwitch input:checked + .obsSwitchTrack {
+  background: #4a63c9;
+}
+
+.obsSwitch input:checked + .obsSwitchTrack::after {
+  translate: 16px 0;
+}
+
+.obsSwitch input:focus-visible + .obsSwitchTrack {
+  outline: 2px solid var(--o-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- panes ---------- */
+
+.obsPane {
+  display: grid;
+  gap: 24px;
+}
+
+.obs .errorBanner {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 138, 128, 0.4);
+  background: rgba(255, 138, 128, 0.08);
+  color: #ffd2cd;
+  font-size: 14px;
+}
+
+.obs .errorBanner button {
+  margin-left: 12px;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 138, 128, 0.5);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* reports */
+
+.obs .postStream {
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.obs .postCard {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 28px;
+  padding: 28px;
+  margin: 0;
+  border-radius: 20px;
+  border: 1px solid var(--o-line);
+  background: var(--o-surface);
+  box-shadow: none;
+}
+
+.obs .emptyPost {
+  display: block;
+}
+
+.obs .emptyPost h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.obs .emptyPost p {
+  margin: 0;
+  color: var(--o-muted);
+  max-width: 56ch;
+}
+
+.obs .postRisk {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.obs .postRisk strong {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 3.5rem;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  color: var(--risk, var(--o-ink));
+}
+
+.obs .postRiskLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--risk, var(--o-muted));
+}
+
+.obs .postCard[data-risk='high'] { --risk: var(--o-bad); }
+.obs .postCard[data-risk='moderate'],
+.obs .postCard[data-risk='medium'] { --risk: var(--o-warn); }
+.obs .postCard[data-risk='low'] { --risk: var(--o-good); }
+
+.obs .postMain {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.obs .postHead {
+  display: grid;
+  gap: 6px;
+}
+
+.obs .postHead h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.obs .postHead p {
+  margin: 0;
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--o-muted);
+  overflow-wrap: anywhere;
+}
+
+.obs .postBody {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #d4d8de;
+}
+
+.obs .postMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 13px;
+  color: var(--o-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.obs .postTags {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.obs .postTags span {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--o-line);
+  background: transparent;
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--o-muted);
+}
+
+/* pipeline view */
+
+.obs .panel {
+  min-height: 0;
+  margin: 0;
+  border-radius: 20px;
+  border: 1px solid var(--o-line);
+  background: var(--o-surface);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.obs .panelHeader {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--o-line);
+}
+
+.obs .panelHeader h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.obs .pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--o-line);
+  background: transparent;
+  color: var(--o-muted);
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.obs .pipelineTimingGrid {
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+
+.obs .pipelineTimingGrid div {
+  border: 0;
+  border-radius: 0;
+  padding: 0 24px;
+  display: grid;
+  gap: 8px;
+}
+
+.obs .pipelineTimingGrid div + div {
+  border-left: 1px solid var(--o-line);
+}
+
+.obs .pipelineTimingGrid div:first-child {
+  padding-left: 0;
+}
+
+.obs .pipelineTimingGrid strong {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.obs .pipelineTimingGrid span {
+  font-size: 14px;
+  color: var(--o-muted);
+}
+
+.obs .mainGrid {
+  margin: 0;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.obs .flowPanel {
+  min-height: 0;
+}
+
+.obs .reactFlowWrap {
+  height: 480px;
+  background: var(--o-bg);
+}
+
+.obs .react-flow__attribution {
+  background: rgba(13, 15, 18, 0.8);
+}
+
+.obs .react-flow__attribution a {
+  color: var(--o-muted);
+}
+
+.obs .react-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--o-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.obs .react-flow__controls-button {
+  background: var(--o-surface-2);
+  border-bottom: 1px solid var(--o-line);
+  fill: var(--o-ink);
+}
+
+.obs .react-flow__controls-button:hover {
+  background: #232932;
+}
+
+.obs .react-flow__node {
+  border-radius: 12px !important;
+}
+
+.obs .rfNodeLabel strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.obs .rfNodeLabel span {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--o-muted);
+  overflow-wrap: anywhere;
+}
+
+.obs .flowEmpty {
+  color: var(--o-muted);
+}
+
+.obs .flowLegend {
+  padding: 14px 24px;
+  border-top: 1px solid var(--o-line);
+  gap: 8px;
+}
+
+.obs .flowLegend span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--o-line);
+  color: var(--o-muted);
+  font-size: 12px;
+}
+
+.obs .legendDone { border-color: rgba(127, 214, 164, 0.55); color: var(--o-good); background: transparent; }
+.obs .legendActive { border-color: rgba(134, 162, 255, 0.7); color: var(--o-accent); background: transparent; }
+.obs .legendPending { background: transparent; }
+
+.obs .feedPanel {
+  display: flex;
+  flex-direction: column;
+}
+
+.obs .feedList {
+  max-height: 480px;
+  padding: 12px;
+  gap: 4px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(236, 238, 241, 0.25) transparent;
+}
+
+.obs .feedItem {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  transition: background-color 160ms var(--o-ease);
+}
+
+.obs .feedItem:hover {
+  background: rgba(236, 238, 241, 0.05);
+}
+
+.obs .feedTop {
+  font-size: 13px;
+}
+
+.obs .feedTop span {
+  color: var(--o-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.obs .feedMeta {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--o-muted);
+  overflow-wrap: anywhere;
+}
+
+/* network health */
+
+.obs .nhPanel {
+  gap: 24px;
+  padding-bottom: 8px;
+}
+
+.obs .nhPanel > *:not(.panelHeader) {
+  margin-left: 24px;
+  margin-right: 24px;
+}
+
+.obs .nhGrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.obs .nhStat {
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--o-surface-2);
+  gap: 8px;
+}
+
+.obs .nhStat span {
+  opacity: 1;
+  color: var(--o-muted);
+  font-size: 13px;
+}
+
+.obs .nhStat strong {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.obs .nhLinks a {
+  color: var(--o-ink);
+  text-decoration-color: rgba(236, 238, 241, 0.35);
+  text-underline-offset: 3px;
+}
+
+.obs .nhLinks a:hover {
+  color: var(--o-accent);
+}
+
+.obs .nhPanel h3 {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.obs .nhMuted {
+  opacity: 1;
+  color: var(--o-muted);
+  font-size: 13px;
+}
+
+.obs .nhNotice {
+  border-color: rgba(229, 181, 103, 0.45);
+  background: rgba(229, 181, 103, 0.07);
+  color: #f1d9a8;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.obs .nhTable {
+  font-size: 13px;
+}
+
+.obs .nhTable th,
+.obs .nhTable td {
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--o-line);
+}
+
+.obs .nhTable th {
+  opacity: 1;
+  color: var(--o-muted);
+  font-weight: 560;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.obs .nhTable tbody tr {
+  transition: background-color 160ms var(--o-ease);
+}
+
+.obs .nhTable tbody tr:hover {
+  background: rgba(236, 238, 241, 0.035);
+}
+
+.obs .nhTable a {
+  color: var(--o-accent);
+}
+
+.obs .nhBadge {
+  border-color: transparent;
+  color: var(--o-ink);
+}
+
+.obs .nh-active,
+.obs .nh-completed,
+.obs .nh-settled { background: rgba(127, 214, 164, 0.16); color: var(--o-good); }
+.obs .nh-running,
+.obs .nh-funded,
+.obs .nh-pending,
+.obs .nh-pending-claim,
+.obs .nh-awaiting-heartbeat,
+.obs .nh-draining { background: rgba(134, 162, 255, 0.16); color: var(--o-accent); }
+.obs .nh-stale,
+.obs .nh-stalled,
+.obs .nh-partial-payment,
+.obs .nh-refunded,
+.obs .nh-no-manifest { background: rgba(229, 181, 103, 0.16); color: var(--o-warn); }
+.obs .nh-revoked,
+.obs .nh-failed { background: rgba(255, 138, 128, 0.16); color: var(--o-bad); }
+.obs .nh-unavailable,
+.obs .nh-unknown { background: rgba(236, 238, 241, 0.08); color: var(--o-muted); }
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1100px) {
+  .obs .statsBar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+
+  .obs .statCard:nth-child(4) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .obs .nhGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .obsMain {
+    padding: 96px 20px 80px;
+    gap: 32px;
+  }
+
+  .obsHead {
+    align-items: start;
+  }
+
+  .obs .statsBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .obs .statCard,
+  .obs .statCard:first-child,
+  .obs .statCard + .statCard {
+    padding: 0 16px 0 0;
+    border-left: 0;
+  }
+
+  .obs .statCard:nth-child(even) {
+    padding-left: 16px;
+    border-left: 1px solid var(--o-line);
+  }
+
+  .obs .mainGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .obs .postCard {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 22px;
+  }
+
+  .obs .postRisk {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .obs .postRisk strong {
+    font-size: 2.5rem;
+  }
+
+  .obs .pipelineTimingGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .obs .pipelineTimingGrid div,
+  .obs .pipelineTimingGrid div:first-child {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .obsTabs {
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .obsTab {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
+  .obs .nhGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .runTick {
+    height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obs * {
+    transition-duration: 0.01ms !important;
+  }
+}

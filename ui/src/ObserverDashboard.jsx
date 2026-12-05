@@ -1,12 +1,21 @@
-﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import StatsBar from './components/StatsBar';
 import HCSFeed from './components/HCSFeed';
 import PipelineFlow from './components/PipelineFlow';
 import NetworkHealth from './components/NetworkHealth';
+import RunStrip from './observer/RunStrip';
+import SplitHeading from './landing/SplitHeading';
+import { gsap, prefersReducedMotion } from './landing/motion';
 import { getTopics, getLifecycleConfig, readTopicMessages, readTopicSince } from './topic-api';
 import { computeTelemetry } from '@hivemind-core/telemetry.mjs';
 
 const POLL_MS = 4000;
+
+const TABS = [
+  ['reports', 'Reports'],
+  ['pipelines', 'Pipeline and logs'],
+  ['health', 'Network health']
+];
 
 function toMs(iso) {
   const n = Date.parse(String(iso || ''));
@@ -525,24 +534,91 @@ export default function ObserverDashboard() {
     downloadJson(`observer-snapshot-${Date.now()}.json`, payload);
   };
 
+  const rootRef = useRef(null);
+  const tabIndex = Math.max(0, TABS.findIndex(([id]) => id === activeTab));
+  const updatedLabel = lastUpdatedAt
+    ? `Updated ${new Date(lastUpdatedAt).toLocaleTimeString()}`
+    : 'Connecting to the Mirror Node';
+
+  // Page entrance, once. Under reduced motion everything is simply visible.
+  useLayoutEffect(() => {
+    if (prefersReducedMotion() || !rootRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({ defaults: { ease: 'power4.out' } })
+        .from('.obsH1 .lp-word', { yPercent: 110, duration: 0.95, stagger: 0.08 }, 0)
+        .from('.obsTitle p', { y: 18, autoAlpha: 0, duration: 0.8 }, 0.35)
+        .from('.obsStatus > *', { y: 14, autoAlpha: 0, duration: 0.7, stagger: 0.08 }, 0.45)
+        .from('.statsBar .statCard', { y: 22, autoAlpha: 0, duration: 0.8, stagger: 0.06 }, 0.5)
+        .from('.runStrip', { y: 18, autoAlpha: 0, duration: 0.8 }, 0.8);
+    }, rootRef);
+    return () => ctx.revert();
+  }, []);
+
+  // Each tab fades its blocks in as a short staggered sequence, so the change of view reads as one movement.
+  useLayoutEffect(() => {
+    if (prefersReducedMotion() || !rootRef.current) return undefined;
+    const ctx = gsap.context(() => {
+      gsap.from('.obsPane > *', {
+        y: 18,
+        autoAlpha: 0,
+        duration: 0.65,
+        ease: 'power3.out',
+        stagger: { amount: 0.4 },
+        clearProps: 'transform,opacity,visibility'
+      });
+    }, rootRef);
+    return () => ctx.revert();
+  }, [activeTab]);
+
+  const refreshNow = () => loadData().catch((err) => setError(err.message || 'Failed to load topic data'));
+
   return (
-    <main className="appShell">
-      <header className="topBanner">
-        <h1>HIVE MIND Observer</h1>
-        <p>Read-only dashboard for autonomous agent flow, attestations, and settlement.</p>
+    <main className="obsMain" id="observer-content" ref={rootRef}>
+      <header className="obsHead">
+        <div className="obsTitle">
+          <SplitHeading as="h1" delayed className="obsH1" text="Live observer" />
+          <p>Read-only view of the Hedera topics: pipelines, attestations, reports and settlement.</p>
+        </div>
+        <div className="obsStatus">
+          <span className="obsUpdated" aria-live="polite">{updatedLabel}</span>
+          <button type="button" className="obsBtn obsBtn-solid" onClick={refreshNow}>Refresh</button>
+        </div>
       </header>
+
+      {error ? <div className="errorBanner" role="alert">Data error: {error}</div> : null}
 
       <StatsBar data={stats} />
 
-      <section className="pipelineBar">
-        <div className="pipelineSummary">
-          <span className="pill">latest {latestPipelineId}</span>
-          <span className="pill">active {activePipelineIds.length ? activePipelineIds.join(', ') : 'none'}</span>
+      <RunStrip
+        pipelines={telemetry ? telemetry.pipelines : null}
+        selectedId={selectedPipelineId}
+        onSelect={(id) => {
+          setSelectedPipelineId(id);
+          setActiveTab('pipelines');
+        }}
+      />
+
+      <section className="obsToolbar" aria-label="View controls">
+        <div className="obsTabs" role="tablist" aria-label="Observer views" style={{ '--i': tabIndex }}>
+          <span className="obsTabThumb" aria-hidden="true" />
+          {TABS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === id}
+              className={activeTab === id ? 'obsTab active' : 'obsTab'}
+              onClick={() => setActiveTab(id)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        <div className="controlsGroup">
-          <label>
-            Pipeline
+        <div className="obsControls">
+          <label className="obsField">
+            <span>Pipeline</span>
             <select
               value={selectedPipelineId}
               onChange={(e) => setSelectedPipelineId(e.target.value)}
@@ -556,41 +632,16 @@ export default function ObserverDashboard() {
               ))}
             </select>
           </label>
-        </div>
-      </section>
-
-      <section className="controlsBar">
-        <div className="controlsGroup">
-          <button
-            type="button"
-            onClick={() => loadData().catch((err) => setError(err.message || 'Failed to load topic data'))}
-          >
-            Refresh now
-          </button>
-          <button type="button" onClick={handleExportSnapshot}>
-            Export snapshot
-          </button>
-          <label>
-            <input
-              type="checkbox"
-              checked={autoRefresh}
-              onChange={(e) => setAutoRefresh(e.target.checked)}
-            />
-            auto refresh
-          </label>
-        </div>
-
-        <div className="controlsGroup">
-          <label>
-            Poll
+          <label className="obsField">
+            <span>Poll</span>
             <select value={String(pollMs)} onChange={(e) => setPollMs(Number(e.target.value))}>
               <option value="2000">2s</option>
               <option value="4000">4s</option>
               <option value="8000">8s</option>
             </select>
           </label>
-          <label>
-            Feed
+          <label className="obsField">
+            <span>Feed</span>
             <select value={feedFilter} onChange={(e) => setFeedFilter(e.target.value)}>
               <option value="all">All</option>
               <option value="task">Task</option>
@@ -598,109 +649,92 @@ export default function ObserverDashboard() {
               <option value="report">Report</option>
             </select>
           </label>
-          <span className="lastUpdated">last update: {lastUpdatedAt ? new Date(lastUpdatedAt).toLocaleTimeString() : '-'}</span>
+          <label className="obsSwitch">
+            <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} />
+            <span className="obsSwitchTrack" aria-hidden="true" />
+            <span>Auto refresh</span>
+          </label>
+          <button type="button" className="obsBtn obsBtn-ghost" onClick={handleExportSnapshot}>
+            Export snapshot
+          </button>
         </div>
       </section>
 
-      {error ? <div className="errorBanner">Data error: {error}</div> : null}
-
-      <section className="observerTabs">
-        <button
-          type="button"
-          className={activeTab === 'reports' ? 'observerTabBtn active' : 'observerTabBtn'}
-          onClick={() => setActiveTab('reports')}
-        >
-          Report Posts
-        </button>
-        <button
-          type="button"
-          className={activeTab === 'pipelines' ? 'observerTabBtn active' : 'observerTabBtn'}
-          onClick={() => setActiveTab('pipelines')}
-        >
-          Pipeline & Logs
-        </button>
-        <button
-          type="button"
-          className={activeTab === 'health' ? 'observerTabBtn active' : 'observerTabBtn'}
-          onClick={() => setActiveTab('health')}
-        >
-          Network Health
-        </button>
-      </section>
-
-      {activeTab === 'health' ? (
-        <NetworkHealth
-          telemetry={telemetry}
-          topics={topics}
-          loading={registryLoading}
-          error={registryError}
-          onRetry={refreshRegistry}
-          lifecycleConfig={lifecycleConfig}
-        />
-      ) : activeTab === 'reports' ? (
-        <section className="postStream">
-          {reportPosts.length === 0 ? (
-            <article className="postCard emptyPost">
-              <h2>No reports yet</h2>
-              <p>When report-publisher posts HIVE_REPORT events, they will appear here as on-chain post cards.</p>
-            </article>
-          ) : (
-            reportPosts.map((post) => (
-              <article key={post.id} className="postCard">
-                <header className="postHead">
-                  <div>
-                    <h2>{post.headline}</h2>
-                    <p>{post.pipelineId} / task {post.taskId}</p>
-                  </div>
-                  <div className="postRisk">
-                    <span className="postRiskLabel">{post.riskLabel}</span>
-                    <strong>{post.riskScore}</strong>
-                  </div>
-                </header>
-                <p className="postBody">{post.narrative}</p>
-                <footer className="postMeta">
-                  <span>posted {toReadableTime(post.postedAt)}</span>
-                  <span>seq {post.sequenceNumber}</span>
-                  <span>{post.plannerMode}</span>
-                </footer>
-                <div className="postTags">
-                  {post.tags.map((tag) => (
-                    <span key={`${post.id}-${tag}`}>{tag}</span>
-                  ))}
-                </div>
+      <div className="obsPane" key={activeTab} role="tabpanel">
+        {activeTab === 'health' ? (
+          <NetworkHealth
+            telemetry={telemetry}
+            topics={topics}
+            loading={registryLoading}
+            error={registryError}
+            onRetry={refreshRegistry}
+            lifecycleConfig={lifecycleConfig}
+          />
+        ) : activeTab === 'reports' ? (
+          <section className="postStream">
+            {reportPosts.length === 0 ? (
+              <article className="postCard emptyPost">
+                <h2>No reports yet</h2>
+                <p>When the report publisher posts a HIVE_REPORT message, it appears here with its risk score and the pipeline that produced it.</p>
               </article>
-            ))
-          )}
-        </section>
-      ) : (
-        <>
-          <section className="pipelineTiming panel">
-            <header className="panelHeader">
-              <h2>Pipeline Timing</h2>
-              <span className="pill">{selectedPipeline ? selectedPipeline.pipelineId : 'none'}</span>
-            </header>
-            <div className="pipelineTimingGrid">
-              <div>
-                <span>watcher-&gt;plumber</span>
-                <strong>{pipelineSnapshot?.latencies?.watcherToBlueprintMs != null ? `${pipelineSnapshot.latencies.watcherToBlueprintMs} ms` : '-'}</strong>
-              </div>
-              <div>
-                <span>bundle-&gt;report</span>
-                <strong>{pipelineSnapshot?.latencies?.bundleToReportMs != null ? `${pipelineSnapshot.latencies.bundleToReportMs} ms` : '-'}</strong>
-              </div>
-              <div>
-                <span>bundle-&gt;complete</span>
-                <strong>{pipelineSnapshot?.latencies?.bundleToCompleteMs != null ? `${pipelineSnapshot.latencies.bundleToCompleteMs} ms` : '-'}</strong>
-              </div>
-            </div>
+            ) : (
+              reportPosts.map((post) => (
+                <article key={post.id} className="postCard" data-risk={String(post.riskLabel).toLowerCase()}>
+                  <div className="postRisk">
+                    <strong>{post.riskScore}</strong>
+                    <span className="postRiskLabel">{post.riskLabel}</span>
+                  </div>
+                  <div className="postMain">
+                    <header className="postHead">
+                      <h2>{post.headline}</h2>
+                      <p>{post.pipelineId} / task {post.taskId}</p>
+                    </header>
+                    <p className="postBody">{post.narrative}</p>
+                    <footer className="postMeta">
+                      <span>posted {toReadableTime(post.postedAt)}</span>
+                      <span>seq {post.sequenceNumber}</span>
+                      <span>{post.plannerMode}</span>
+                    </footer>
+                    <div className="postTags">
+                      {post.tags.map((tag) => (
+                        <span key={`${post.id}-${tag}`}>{tag}</span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              ))
+            )}
           </section>
+        ) : (
+          <>
+            <section className="pipelineTiming panel">
+              <header className="panelHeader">
+                <h2>Pipeline timing</h2>
+                <span className="pill">{selectedPipeline ? selectedPipeline.pipelineId : 'none'}</span>
+              </header>
+              <div className="pipelineTimingGrid">
+                <div>
+                  <strong>{pipelineSnapshot?.latencies?.watcherToBlueprintMs != null ? `${pipelineSnapshot.latencies.watcherToBlueprintMs} ms` : '-'}</strong>
+                  <span>watcher to plumber</span>
+                </div>
+                <div>
+                  <strong>{pipelineSnapshot?.latencies?.bundleToReportMs != null ? `${pipelineSnapshot.latencies.bundleToReportMs} ms` : '-'}</strong>
+                  <span>bundle to report</span>
+                </div>
+                <div>
+                  <strong>{pipelineSnapshot?.latencies?.bundleToCompleteMs != null ? `${pipelineSnapshot.latencies.bundleToCompleteMs} ms` : '-'}</strong>
+                  <span>bundle to complete</span>
+                </div>
+              </div>
+            </section>
 
-          <section className="mainGrid">
-            <PipelineFlow pipeline={selectedPipeline} nodeState={nodeState} />
-            <HCSFeed items={selectedPipelineLogs} />
-          </section>
-        </>
-      )}
+            <section className="mainGrid">
+              <PipelineFlow pipeline={selectedPipeline} nodeState={nodeState} />
+              <HCSFeed items={selectedPipelineLogs} />
+            </section>
+          </>
+        )}
+      </div>
     </main>
   );
 }

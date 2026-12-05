@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Copy, GithubLogo } from '@phosphor-ico
 import HederaGlobe from '../components/HederaGlobe';
 import { getMirrorBase, getTopics } from '../topic-api';
 import { gsap, ScrollTrigger, prefersReducedMotion, hasFinePointer, startSmoothScroll } from './motion';
+import SplitHeading from './SplitHeading';
 import './landing.css';
 
 const REPO = 'https://github.com/shane2512/HIVEMIND';
@@ -102,22 +103,6 @@ const JOIN_COMMANDS = [
   '  --input-type TokenId --output-type LiquidityReport --price-per-task 0.002 --owner-id my-owner',
   'hivemindregistration status --agent-id my-agent-01'
 ];
-
-function SplitHeading({ as: Tag = 'h2', text, className = '', delayed = false }) {
-  const words = text.split(' ');
-  return (
-    <Tag className={`lp-split ${className}`} aria-label={text} data-split={delayed ? 'hero' : 'scroll'}>
-      {words.map((word, i) => (
-        <React.Fragment key={`${word}-${i}`}>
-          <span className="lp-mask" aria-hidden="true">
-            <span className="lp-word">{word}</span>
-          </span>
-          {i < words.length - 1 ? ' ' : null}
-        </React.Fragment>
-      ))}
-    </Tag>
-  );
-}
 
 function LiveReadout() {
   const [live, setLive] = useState(null);
