@@ -49,7 +49,8 @@ An item is checked only when it is complete and backed by evidence (commit, test
 ## Pipeline NFT or reputation
 - [x] Reputation counted per pipeline template, minted with the evidence hash (engine + unit test with injected minter)
 - [x] Reputation NFT minted on testnet (collection `0.0.11730434`, serial 1, after the 10th settled pipeline of one template)
-- [ ] Investigate the one reverted release on `pipeline-2bd32b07-…` (tx `0x6dfd83ef…2414`)
+- [x] Reverted release on `pipeline-2bd32b07-…` investigated: the contract reverted with "Pipeline timed out" (see CONTINUITY.md section 12)
+- [ ] Settlement agent should not attempt a release when the on-chain deadline is about to pass, and the long `EVIDENCE_NOT_VERIFIED` wait for that pipeline is unexplained
 
 ## Dashboard telemetry
 - [ ] Lifecycle status per agent
@@ -63,7 +64,7 @@ An item is checked only when it is complete and backed by evidence (commit, test
 
 ## Dashboard telemetry (status)
 - [x] Network Health tab built and compiled (`npm run build` in `ui/`, exit 0); telemetry logic has 9 tests
-- [ ] Network Health viewed against live testnet data
+- [x] Network Health telemetry computed from live testnet topics with the dashboard's own core module (`node scripts/telemetry-live.js`, artifact `artifacts/runs/telemetry-live-2026-12-05T10-25-42-850Z/telemetry.json`). The React tab itself was not opened in a browser, so its rendering against live data is unchecked
 - [ ] Deployed dashboard URL
 
 ## External onboarding (status)

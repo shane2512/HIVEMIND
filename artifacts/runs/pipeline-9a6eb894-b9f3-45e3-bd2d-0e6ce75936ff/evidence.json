@@ -1,0 +1,252 @@
+{
+  "schema": "hivemind.evidence/1",
+  "network": "testnet",
+  "pipelineId": "pipeline-9a6eb894-b9f3-45e3-bd2d-0e6ce75936ff",
+  "taskId": "task-bcd01b1b-8549-491c-8ca5-66e5dfe10fd5",
+  "topics": {
+    "task": "0.0.11730409",
+    "attestation": "0.0.11730410",
+    "report": "0.0.11730412"
+  },
+  "trigger": {
+    "topicId": "0.0.11730409",
+    "sequenceNumber": 201,
+    "consensusTimestamp": "1796463179.939856951",
+    "messageHash": "sha256:b24fc214d6f34133c4aed9c3b3842b0d6eede974b5e77605253acc4eb2bcb60e",
+    "triggerType": "HTS_TOKEN_CREATED",
+    "subject": {
+      "tokenId": "0.0.11743189",
+      "creatorWallet": "0.0.11609138"
+    }
+  },
+  "blueprint": {
+    "topicId": "0.0.11730409",
+    "sequenceNumber": 205,
+    "consensusTimestamp": "1796463188.214872061",
+    "messageHash": "sha256:c3618c7fcbd4ed0711db1cce53c3ea9c71e12e05f43ab82d1c392c7b8106a27c",
+    "plannerMode": "deterministic",
+    "stages": [
+      {
+        "stageIndex": 0,
+        "agentId": "ext-liquidity-02",
+        "walletId": "0.0.11742224",
+        "inputType": "TokenId",
+        "outputType": "LiquidityReport",
+        "fee": "0.001"
+      },
+      {
+        "stageIndex": 0,
+        "agentId": "sentiment-01",
+        "walletId": "0.0.8065270",
+        "inputType": "TokenId",
+        "outputType": "SentimentScore",
+        "fee": "0.002"
+      },
+      {
+        "stageIndex": 0,
+        "agentId": "wallet-analyst-01",
+        "walletId": "0.0.8065270",
+        "inputType": "WalletAddress",
+        "outputType": "WalletHistory",
+        "fee": "0.002"
+      },
+      {
+        "stageIndex": 1,
+        "agentId": "risk-scorer-01",
+        "walletId": "0.0.8065270",
+        "inputType": "WalletHistory+SentimentScore+LiquidityReport",
+        "outputType": "RiskScore",
+        "fee": "0.004"
+      },
+      {
+        "stageIndex": 2,
+        "agentId": "report-publisher-01",
+        "walletId": "0.0.8065270",
+        "inputType": "RiskScore+AllInputs",
+        "outputType": "HCSPublication",
+        "fee": "0.002"
+      }
+    ],
+    "totalCost": "0.012"
+  },
+  "agents": [
+    {
+      "agentId": "ext-liquidity-02",
+      "role": "LiquidityReport",
+      "stageIndex": 0,
+      "walletId": "0.0.11742224",
+      "fee": "0.001",
+      "status": "ATTESTED",
+      "inputs": [
+        {
+          "kind": "trigger",
+          "sequenceNumber": 201,
+          "messageHash": "sha256:b24fc214d6f34133c4aed9c3b3842b0d6eede974b5e77605253acc4eb2bcb60e"
+        }
+      ],
+      "attestation": {
+        "topicId": "0.0.11730410",
+        "sequenceNumber": 724,
+        "consensusTimestamp": "1796463194.579883104",
+        "messageHash": "sha256:48ae0abd6d24fd2a57dd5cc034d9d6c6b3c2f9fea1eee5d3cd783ea430579ba2",
+        "outputHash": "sha256:471d646143641135fafa57f85b30fd04be4fa3fdbb5384f89314fbf1d33c46a6",
+        "hashAlgorithm": "sha256-canonical-json-v1",
+        "executionTimeMs": 1299
+      }
+    },
+    {
+      "agentId": "sentiment-01",
+      "role": "SentimentScore",
+      "stageIndex": 0,
+      "walletId": "0.0.8065270",
+      "fee": "0.002",
+      "status": "ATTESTED",
+      "inputs": [
+        {
+          "kind": "trigger",
+          "sequenceNumber": 201,
+          "messageHash": "sha256:b24fc214d6f34133c4aed9c3b3842b0d6eede974b5e77605253acc4eb2bcb60e"
+        }
+      ],
+      "attestation": {
+        "topicId": "0.0.11730410",
+        "sequenceNumber": 733,
+        "consensusTimestamp": "1796464354.554772827",
+        "messageHash": "sha256:9411e5bb21a7e344f0725ebded829765a25811b8d67e5cc3dd945c31f85cee40",
+        "outputHash": "sha256:b9c29a83baebe544b6d6b2e2ae9b31f8b77d95a0b1b25829fd701ec7fea17466",
+        "hashAlgorithm": "sha256-canonical-json-v1",
+        "executionTimeMs": 2076
+      }
+    },
+    {
+      "agentId": "wallet-analyst-01",
+      "role": "WalletHistory",
+      "stageIndex": 0,
+      "walletId": "0.0.8065270",
+      "fee": "0.002",
+      "status": "ATTESTED",
+      "inputs": [
+        {
+          "kind": "trigger",
+          "sequenceNumber": 201,
+          "messageHash": "sha256:b24fc214d6f34133c4aed9c3b3842b0d6eede974b5e77605253acc4eb2bcb60e"
+        }
+      ],
+      "attestation": {
+        "topicId": "0.0.11730410",
+        "sequenceNumber": 732,
+        "consensusTimestamp": "1796464353.599928030",
+        "messageHash": "sha256:669bd9d156aea02a2382cab58e598f5451076887c6a9f09c20b0963287e325b8",
+        "outputHash": "sha256:f23b587febab315bb6282e893cf78692751e2ea02cdfbf2ddde2cc2d02298142",
+        "hashAlgorithm": "sha256-canonical-json-v1",
+        "executionTimeMs": 1093
+      }
+    },
+    {
+      "agentId": "risk-scorer-01",
+      "role": "RiskScore",
+      "stageIndex": 1,
+      "walletId": "0.0.8065270",
+      "fee": "0.004",
+      "status": "ATTESTED",
+      "inputs": [
+        {
+          "kind": "attestation",
+          "agentId": "ext-liquidity-02",
+          "sequenceNumber": 724,
+          "outputHash": "sha256:471d646143641135fafa57f85b30fd04be4fa3fdbb5384f89314fbf1d33c46a6"
+        },
+        {
+          "kind": "attestation",
+          "agentId": "sentiment-01",
+          "sequenceNumber": 733,
+          "outputHash": "sha256:b9c29a83baebe544b6d6b2e2ae9b31f8b77d95a0b1b25829fd701ec7fea17466"
+        },
+        {
+          "kind": "attestation",
+          "agentId": "wallet-analyst-01",
+          "sequenceNumber": 732,
+          "outputHash": "sha256:f23b587febab315bb6282e893cf78692751e2ea02cdfbf2ddde2cc2d02298142"
+        }
+      ],
+      "attestation": {
+        "topicId": "0.0.11730410",
+        "sequenceNumber": 738,
+        "consensusTimestamp": "1796464361.594076493",
+        "messageHash": "sha256:4ab62f2a4a734cab733851662862162a4d0f7a27ceecddcd332dbd529d656079",
+        "outputHash": "sha256:18ecc404b0c545b1cdd4a20f9e274487535403079bf82fdf820c2c5087fca03f",
+        "hashAlgorithm": "sha256-canonical-json-v1",
+        "executionTimeMs": 9
+      }
+    },
+    {
+      "agentId": "report-publisher-01",
+      "role": "HCSPublication",
+      "stageIndex": 2,
+      "walletId": "0.0.8065270",
+      "fee": "0.002",
+      "status": "ATTESTED",
+      "inputs": [
+        {
+          "kind": "attestation",
+          "agentId": "ext-liquidity-02",
+          "sequenceNumber": 724,
+          "outputHash": "sha256:471d646143641135fafa57f85b30fd04be4fa3fdbb5384f89314fbf1d33c46a6"
+        },
+        {
+          "kind": "attestation",
+          "agentId": "sentiment-01",
+          "sequenceNumber": 733,
+          "outputHash": "sha256:b9c29a83baebe544b6d6b2e2ae9b31f8b77d95a0b1b25829fd701ec7fea17466"
+        },
+        {
+          "kind": "attestation",
+          "agentId": "wallet-analyst-01",
+          "sequenceNumber": 732,
+          "outputHash": "sha256:f23b587febab315bb6282e893cf78692751e2ea02cdfbf2ddde2cc2d02298142"
+        },
+        {
+          "kind": "attestation",
+          "agentId": "risk-scorer-01",
+          "sequenceNumber": 738,
+          "outputHash": "sha256:18ecc404b0c545b1cdd4a20f9e274487535403079bf82fdf820c2c5087fca03f"
+        }
+      ],
+      "attestation": {
+        "topicId": "0.0.11730410",
+        "sequenceNumber": 744,
+        "consensusTimestamp": "1796464371.126654716",
+        "messageHash": "sha256:82d74f77ba832927912c5279f6749ff5788065d8dc204e9ea62e7d33c33bc5e3",
+        "outputHash": "sha256:2d2df8422e14279fb89056b6a705ae08ce45aab4ca7da7854fe70fca5889f458",
+        "hashAlgorithm": "sha256-canonical-json-v1",
+        "executionTimeMs": 2208
+      }
+    }
+  ],
+  "result": {
+    "riskScore": 62,
+    "riskLabel": "HIGH",
+    "reportId": "report-e7e361d2-ebc4-4021-b8fc-aeabd0b7279e",
+    "reportRiskScore": 62,
+    "scoreConsistent": true,
+    "report": {
+      "topicId": "0.0.11730412",
+      "sequenceNumber": 188,
+      "consensusTimestamp": "1796464370.334732104",
+      "messageHash": "sha256:66a0d3ca32bae38ebec605cba5edfeb4c50e6fce68084afa62833efe5fd6ff57",
+      "reportHash": "sha256:d67dc6901102733c47f1d526fbea945d2ae3931b941468eb0cf6901fab4116c4"
+    }
+  },
+  "anomalies": {
+    "duplicateAttestations": 1,
+    "rejectedAttestations": []
+  },
+  "timing": {
+    "startedAt": "2026-12-05T09:32:59.939Z",
+    "completedAt": "2026-12-05T09:52:50.334Z",
+    "durationMs": 1190395
+  },
+  "status": "COMPLETED",
+  "failure": null,
+  "bundleHash": "sha256:2a890ee0849a177b8cc3249b57ae7825bb15c175d998b596b94b1eb7b9fd0b6f"
+}

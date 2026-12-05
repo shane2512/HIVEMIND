@@ -258,9 +258,39 @@ Mirror Node for collection `0.0.11730434`: serial 1, owner `0.0.8065270`, `TOKEN
 `npm run evidence:verify` exit code 0 on `artifacts/runs/pipeline-5d543d84-…/evidence.json`.
 The mint is per template and fired once (`mintedTemplates`); later settled pipelines of that template do not mint again.
 The same run settled `9a6eb894`, `141ce4e3`, `84cf4d44`, `5e03034c`, `b2be81c8`, `b4c38fa8`, `ce1bd9fe` and `ca16aa0e`, and refunded seven older unfinished pipelines from earlier runs (`timeout-refund`: the full 12000 units back to the operator). The refunds are the settlement agent replaying a backlog it had not processed, not new failures.
-**One unexplained failure:** `settle failed for pipeline-2bd32b07-…: transaction execution reverted` (tx `0x6dfd83ef…2414`, gas used 28653, no logs). That pipeline was later refunded by timeout. I did not investigate the revert reason. Before this, many `blocked (EVIDENCE_NOT_VERIFIED)` lines appeared while the Mirror Node was catching up. Those cleared by themselves.
+**The one failed release, investigated.** `settle failed for pipeline-2bd32b07-…: transaction execution reverted` is tx `0x6dfd83ef…2414` (`/contracts/results/<hash>`: `CONTRACT_REVERT_EXECUTED`, gas used 28653, no logs). The revert data decodes to the string `Pipeline timed out`. The call was `releasePayment` for `plumber-01` on that pipeline at consensus `1796465570.16`. The escrow's stored deadline for the pipeline is `0x6b13e3a0` = 1796465568, two seconds earlier. So the escrow correctly refused a release after its timeout, and the settlement agent then refunded the pipeline (`timeout-refund`, seq 822).
+The pipeline's own evidence is valid: `npm run evidence:verify` on `artifacts/runs/pipeline-2bd32b07-…/evidence.json` exits 0.
+What I did not find: why the settlement agent logged `blocked (EVIDENCE_NOT_VERIFIED)` for this pipeline for the full ten minutes, when others cleared in a few minutes. My guess is Mirror Node lag or the single serial settlement loop, but I have no evidence for either. The remaining gap is that the agent tried a release 2 seconds past the deadline instead of checking it first. Money was not at risk (the contract refused, the refund returned the funds).
+
+**Release txs for `ext-liquidity-02`, all four opened on the Mirror Node.** Each is `SUCCESS`, emits `PaymentReleased` (topic0 `0x641bc418…5b41`) with agent id `ext-liquidity-02`, the attestation hash `b5672d64…aa6d`, and the pipeline id, and carries a 1000-unit PIPE transfer from the escrow `0.0.11741768` to `0x9b2ab641…bf33` (account `0.0.11742224`):
+
+| Pipeline | Release tx | Consensus timestamp |
+|---|---|---|
+| `02a3447c-…` | `0x2aef4f53…a133` | 1796460949.809705104 |
+| `ef04847c-…` | `0x9885a6e5…c124` | 1796461007.210505134 |
+| `4d0eaa6e-…` | `0xe6b3dfe4…bbdc` | 1796461074.069024504 |
+| `4f565ebf-…` | `0x621f2a88…524d` | 1796461130.826168130 |
+
+**Network Health telemetry on live data (2026-12-05T10:25Z, `node scripts/telemetry-live.js`).** The script reads the four live topics (registry 1006, task 184, attestation 706, report 102 events) and runs the same `computeTelemetry` module the dashboard imports. Result: 10 agents (9 active, 1 pending: the rejected `ext-rogue-01`), 0 stale, 0 revoked; 52 completed pipelines, 1 failed task, 0 running, 0 stalled; queue depth 0; average duration 141 s; nothing marked unavailable.
+Settlement state across those 52 pipelines: 25 `SETTLED`, 20 `REFUNDED`, 5 `FUNDED` (never settled), 2 `PENDING`. I did not break the 20 refunds and 5 unsettled pipelines down by cause. The ones I know about are the seven backlog refunds described above and `2bd32b07`; the earlier duplicated agent sets probably account for many of the rest, but that is an expectation, not a checked result. They are part of the honest picture: the settlement path works for a verified, on-time pipeline, and it does not make every pipeline pay. Artifact: `artifacts/runs/telemetry-live-2026-12-05T10-25-42-850Z/telemetry.json`. I did not open the React tab in a browser.
 
 Still missing: a deployed dashboard URL and the demo video.
+
+### Commit-pinned references
+
+All links point at commit `6389829` (the last commit with code or evidence changes before this section), so they do not move when `main` does. Base is the tag `pre-ethglobal-agntmrkt` (`afc3c77`).
+
+- Full change set: https://github.com/shane2512/HIVEMIND/compare/afc3c77...6389829
+- Lifecycle reducer: https://github.com/shane2512/HIVEMIND/blob/6389829/agents/shared/core/lifecycle.mjs
+- Evidence builder and verifier: https://github.com/shane2512/HIVEMIND/blob/6389829/agents/shared/core/evidence.mjs
+- Settlement rules: https://github.com/shane2512/HIVEMIND/blob/6389829/agents/shared/core/settlement.mjs
+- Settlement engine and loop: https://github.com/shane2512/HIVEMIND/blob/6389829/agents/shared/scripts/settlement-engine.js
+- Escrow contract (v2): https://github.com/shane2512/HIVEMIND/blob/6389829/contracts/PipeEscrow.sol
+- Telemetry core: https://github.com/shane2512/HIVEMIND/blob/6389829/agents/shared/core/telemetry.mjs
+- First verified pipeline bundle: https://github.com/shane2512/HIVEMIND/blob/6389829/artifacts/runs/pipeline-02a3447c-01aa-4154-8854-3eb4c39ffef3/evidence.json
+- Bundle of the pipeline that triggered the NFT mint: https://github.com/shane2512/HIVEMIND/blob/6389829/artifacts/runs/pipeline-5d543d84-e372-4459-b271-7d731a9d64be/evidence.json
+- Lifecycle demo artifact: https://github.com/shane2512/HIVEMIND/blob/6389829/artifacts/runs/lifecycle-demo-2026-12-05T08-10-12-249Z/lifecycle-demo.json
+- External agent demo artifact: https://github.com/shane2512/HIVEMIND/blob/6389829/artifacts/runs/external-agent-demo-2026-12-05T08-13-18-022Z/external-agent-demo.json
 
 ## 13. Why the work is substantive
 

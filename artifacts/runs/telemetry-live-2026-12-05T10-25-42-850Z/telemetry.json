@@ -1,0 +1,2102 @@
+{
+  "generatedAt": "2026-12-05T10:25:42.850Z",
+  "topics": {
+    "registry": "0.0.11730408",
+    "task": "0.0.11730409",
+    "attestation": "0.0.11730410",
+    "report": "0.0.11730412"
+  },
+  "eventCounts": {
+    "registry": 1006,
+    "task": 184,
+    "attestation": 706,
+    "report": 102
+  },
+  "telemetry": {
+    "generatedAtMs": 1796466342850,
+    "agents": [
+      {
+        "agentId": "ext-liquidity-02",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.11742224",
+        "lastHeartbeatAtMs": 1796466150569,
+        "heartbeatAgeSec": 192,
+        "lastHeartbeatSequence": 1006,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "WORKER",
+        "role": "LiquidityReport",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "ext-rogue-01",
+        "status": "PENDING_CLAIM",
+        "eligible": false,
+        "walletId": "0.0.11742224",
+        "lastHeartbeatAtMs": null,
+        "heartbeatAgeSec": null,
+        "lastHeartbeatSequence": null,
+        "reasons": [
+          "awaiting claim by registry admin"
+        ],
+        "rejectedEvents": 3,
+        "agentType": null,
+        "role": null,
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "liquidity-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466028007,
+        "heartbeatAgeSec": 315,
+        "lastHeartbeatSequence": 1002,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "WORKER",
+        "role": "LiquidityReport",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "plumber-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466030149,
+        "heartbeatAgeSec": 313,
+        "lastHeartbeatSequence": 1004,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "COORDINATOR",
+        "role": "PipelineBlueprint",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "report-publisher-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466026969,
+        "heartbeatAgeSec": 316,
+        "lastHeartbeatSequence": 1000,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "WORKER",
+        "role": "HCSPublication",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "risk-scorer-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466026969,
+        "heartbeatAgeSec": 316,
+        "lastHeartbeatSequence": 999,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "WORKER",
+        "role": "RiskScore",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "sentiment-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466026908,
+        "heartbeatAgeSec": 316,
+        "lastHeartbeatSequence": 997,
+        "reasons": [],
+        "rejectedEvents": 3,
+        "agentType": "WORKER",
+        "role": "SentimentScore",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "settlement-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466029009,
+        "heartbeatAgeSec": 314,
+        "lastHeartbeatSequence": 1003,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "COORDINATOR",
+        "role": "SettlementRecord",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "wallet-analyst-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466026969,
+        "heartbeatAgeSec": 316,
+        "lastHeartbeatSequence": 998,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "WORKER",
+        "role": "WalletHistory",
+        "pendingWorkAgeSec": null
+      },
+      {
+        "agentId": "watcher-01",
+        "status": "ACTIVE",
+        "eligible": true,
+        "walletId": "0.0.8065270",
+        "lastHeartbeatAtMs": 1796466026987,
+        "heartbeatAgeSec": 316,
+        "lastHeartbeatSequence": 1001,
+        "reasons": [],
+        "rejectedEvents": 0,
+        "agentType": "WATCHER",
+        "role": "TaskBundle",
+        "pendingWorkAgeSec": null
+      }
+    ],
+    "counts": {
+      "total": 10,
+      "active": 9,
+      "stale": 0,
+      "revoked": 0,
+      "pending": 1,
+      "draining": 0
+    },
+    "queueDepth": 0,
+    "pipelines": [
+      {
+        "pipelineId": "pipeline-ca16aa0e-5f56-49d0-a34d-d4df57274e92",
+        "taskId": "task-f347851a-1024-4269-bc59-ea70f236c1de",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796465476948,
+        "durationMs": 29521,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:7854da8fe0a8cc0c1a0f80d1ae2e4984d0aae992f3c4ea2ccc4965a877fa644a",
+          "sequenceNumber": 821
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x970bd66514bdcc907c5cc5a1b8cf8c316a03ccb80fffae55f8028ef9b566657a",
+          "0x9463aa51a1ce9ff17d8f79b9b73d1ab31cc7b51100a6abc39feaa56dd2a13cd4",
+          "0x9f595ddfe8cb7a0b989f7c81b7386985434699cd2312375a5bcaf8f44a893153",
+          "0x4296e5de0efe4447a988f00709752c457f4c8e742284bd83dd70c8983d5d5268",
+          "0x9bc8b7c88c5311f4d4dea07b2983525839c8b78588df9a358660f2d6d8ba9481",
+          "0x8865c6a6c9d567a647a159b197da30a1bedeea2908371b7caba29b6d07326012"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 235,
+          "trigger": 233,
+          "report": 204,
+          "evidence": 821,
+          "settlement": 826
+        }
+      },
+      {
+        "pipelineId": "pipeline-ce1bd9fe-5a01-4f7b-a59a-2f93fc54624c",
+        "taskId": "task-55651cff-acf2-4e59-8b5d-e7f14d945284",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796465260289,
+        "durationMs": 30870,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:4652220928165f4689a61fb32b908e8161145f03fd6c3f76dc8f0032ddec5dbd",
+          "sequenceNumber": 811
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x595f790038e664ff8cf327668de058342203224cc1be74edba5547119dd9cbb1",
+          "0xbea0d3bb3bd5eea2a94581e688397620afff671141ce83aa329f87ffe37be899",
+          "0x3627606237ee76389a4e969eebb7541777b7f69bb0f0ef04141adc7282166821",
+          "0xb3c51a5bf835768372c47b6763d2f8354290924bdd0c6985c1ddc58132ea9303",
+          "0xda8c66e104f23f5b4b5557fe208109fdc01d1661d64a72eb238234af288bebba",
+          "0x80a1c520bc04ebfab906cd7cd580a040297bf5846921bb3aa5db33e2bb14a516"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 231,
+          "trigger": 229,
+          "report": 202,
+          "evidence": 811,
+          "settlement": 824
+        }
+      },
+      {
+        "pipelineId": "pipeline-2bd32b07-6dc9-4b3c-8e2f-9d25cd87aea2",
+        "taskId": "task-de37872c-e9b5-49bc-8862-832811f63b0a",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796464948409,
+        "durationMs": 27720,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:8cd9b99460a003883f9ef870928334eee709c621963bcdd511c63ee840ee1959",
+          "sequenceNumber": 801
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x1d3036df5d5ef51ebff4a9a842a40be0663dd4c083d7321bb80ae9cf095f479e",
+          "amount": "1000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 227,
+          "trigger": 225,
+          "report": 200,
+          "evidence": 801,
+          "settlement": 822
+        }
+      },
+      {
+        "pipelineId": "pipeline-b4c38fa8-76c7-4056-8ea2-692710fc63d5",
+        "taskId": "task-150c739d-e78d-4e7c-a86b-b3e23402d396",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796464649516,
+        "durationMs": 35130,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:745b50109d7cbc96cd279a8f5eca7ec2be801aad02b24f0144945a1aae6ebfaf",
+          "sequenceNumber": 783
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x2ad37a9166c7834d351c7ae4e65404d0ebd57ec0442c30698ed81e62440a4374",
+          "0x81af3712a65c01855f753c88b2ce88cd0419ceb153489fd0f97c6be8ce69cb63",
+          "0xe7d51bf45de919789bc50e5462b8ed35ab0360d95c276f6289c89a5211d80e24",
+          "0x2d0dd3dd0c260b2d11b64566c7f11e1fb00ae3f9a2c88aaa91432942256312d4",
+          "0x34e7e8ef2284f9b8b5907d4984e6cb04aab1c7c5b792f233dedbb177a6dd026d",
+          "0x696f62b0691913a8ce12c344617f3b97978146b2e65b92af24922d0174a74a4c"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 223,
+          "trigger": 220,
+          "report": 198,
+          "evidence": 783,
+          "settlement": 813
+        }
+      },
+      {
+        "pipelineId": "pipeline-b2be81c8-1bde-43fe-bdeb-d78cf9c4853e",
+        "taskId": "task-11ca65d1-4d4e-4e0c-9039-0020fafc0443",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796464604586,
+        "durationMs": 33953,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:534e8ce086cc0637441f2f7fd53a233e5843ae7229cb7022da07a3b3340d3d7b",
+          "sequenceNumber": 774
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x8475fbc941c784b9d9845142bd74dca0db4433d547f9cfadba4d830c8bae81f4",
+          "0x3b3a70ad2537a9f7e7695b2d5f3f59089f84a5b826b2c0276cd044b0d8bd6550",
+          "0x65e22d35c9f47feff211c6a23563900eda466eb04893e43e0d25c73b4f60887b",
+          "0xf8a27ce644d59d55564dcf860bb2e152e804c5872dfa2c01f03fbc04f355b7ac",
+          "0x56843eddd952c6c212962b9f70ee1b43fa9000a82defd04bb49494a725d8483b",
+          "0xe52da602a9162f82599161c7ef5bf9d2eb6f24868b87aee09c7aaaf9c6ba6de6"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 219,
+          "trigger": 217,
+          "report": 196,
+          "evidence": 774,
+          "settlement": 803
+        }
+      },
+      {
+        "pipelineId": "pipeline-5e03034c-0e77-4a35-bb8e-60980aeb8432",
+        "taskId": "task-d8ded338-4b68-448f-8551-e92b5c089166",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796463179994,
+        "durationMs": 1247940,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 62,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:1c87f6eec0c1aa398fcb443809556e9368d6639c72319e26db95c50accb55798",
+          "sequenceNumber": 760
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0xc1099c9742bf69f8c804e2f5bcc99f27279825216dec0f518db002fdeb885243",
+          "0xb0e998f81e283df91cfb3fde1361706a1e38e96d2d264c19fe79eef96b954ca4",
+          "0xb2bcce6aaa70c68a1a954a8010ba6941bf2135385b980d04975ee515cdfde5de",
+          "0x59d6041cbe6a3744f30df2d89c6b4ddf5ac1d2157012f235d8e95c6562a0ce86",
+          "0x2d180fa1eb0dd2e96f32633561961193a81ff16488dbe02014ca19e4acf641ad",
+          "0x48f29f929eff6da0aa7c67cacc25e4a34f8a8ffa381779617710c0ea9bb30369"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 210,
+          "trigger": 202,
+          "report": 194,
+          "evidence": 760,
+          "settlement": 793
+        }
+      },
+      {
+        "pipelineId": "pipeline-84cf4d44-a527-44dc-8669-9d1165528451",
+        "taskId": "task-d8ded338-4b68-448f-8551-e92b5c089166",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796463179994,
+        "durationMs": 1230006,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 62,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:1a66b6f47f315864b7cc64b57dcb5d4238e5b9decc5684405e033c5b4870faaf",
+          "sequenceNumber": 756
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0xe360f132b6a26b6a4a3f1aefbedd4e38736820506eae76aa16b7b9e0e576fdb4",
+          "0x082dbc7cd5dc2b0d984d4a825b879bd672804268cceb603f9679dc534045b5ba",
+          "0x88163c114b58f23b71b90d574095cb4f38aa072a1957f6fde9081388120c69f5",
+          "0x3e3c6f18196a393c3bd1b34915c6bc87b712280deee1192d128934affde2a669",
+          "0x812ea394d8c334a65a8080da7130a3cad6de04d0d1c44877c329edfcd4ed5ae2",
+          "0x602b4dfd14ff06ff38db7ced4dcad46cd5f1e503121176a5f462cf4d5331fea6"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 209,
+          "trigger": 202,
+          "report": 192,
+          "evidence": 756,
+          "settlement": 785
+        }
+      },
+      {
+        "pipelineId": "pipeline-141ce4e3-75d9-402c-a15e-011d67570b0d",
+        "taskId": "task-bcd01b1b-8549-491c-8ca5-66e5dfe10fd5",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796463179939,
+        "durationMs": 1207707,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 62,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:eec414edc5b62469b3ce28bf1aee444d578f1690c5d707d624f2b037f8f984d8",
+          "sequenceNumber": 751
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0xadec31d1d0bbbafd441299b8d5397d4feb5c92e9cf6ea0bf797dff41f965a170",
+          "0x068c68299af5ee73702e832e1934696ed186f3dec831375cd5170b2409510123",
+          "0x60a993dbdefe0871c212df2d109ec3f2717cebdb3f9395973a3ee48c828b7c90",
+          "0x5e3b14faf6d4599eee66926134afb9ba41d5b7ffa585da00920ad0c1fb0a44fa",
+          "0xaa8ec0d6f579eb4708094d331aea7c144c857ebf42f53003e84b9b5096b4a563",
+          "0x3df5f240bde22c75bdddbea19a2d017866df52e83ab43d37a31519fc088ca435"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 206,
+          "trigger": 201,
+          "report": 190,
+          "evidence": 751,
+          "settlement": 780
+        }
+      },
+      {
+        "pipelineId": "pipeline-9a6eb894-b9f3-45e3-bd2d-0e6ce75936ff",
+        "taskId": "task-bcd01b1b-8549-491c-8ca5-66e5dfe10fd5",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796463179939,
+        "durationMs": 1190395,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 62,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:2a890ee0849a177b8cc3249b57ae7825bb15c175d998b596b94b1eb7b9fd0b6f",
+          "sequenceNumber": 747
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x4c8100f4e7d139f56a71bb76953a9776f54356ced130289f769e0e0a36d51377",
+          "0x7604cee676ec793fa3da7d57f02d6a80e436e74a1528403556b88ea7532feaaf",
+          "0xadf32b1ce471a8b06a2f839f4270c42b6b557189ca4750bb7d79f5c943bf6507",
+          "0x20924fea24d56b1a7511caae0392dd1138cb513d714576d1e41d17937a624da6",
+          "0x54bc0500541d9a64641360b5b316fd6ab058f79fdbf2d764862d2752c8dc7f87",
+          "0x1e5810d6c9dd3ac276a78a046505afd623c59e42aac5ef553c28f9d45ea74313"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 205,
+          "trigger": 201,
+          "report": 188,
+          "evidence": 747,
+          "settlement": 791
+        }
+      },
+      {
+        "pipelineId": "pipeline-408abbca-62e0-44f8-aa14-14d172da4b3b",
+        "taskId": "task-a1cbd563-daa1-4e36-8289-9ce8da2993cf",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462977440,
+        "durationMs": 75119,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 63,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:6064d088f70f22226d8c839dec66a15c8ef0eda2d3b9be7b3dbaa1e25da2018d",
+          "sequenceNumber": 716
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x01bb39b5e4c6c0a95118c6e080f79d8203b3d57df53b2914776ba85909eca983",
+          "amount": "3000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 192,
+          "trigger": 184,
+          "report": 184,
+          "evidence": 716,
+          "settlement": 789
+        }
+      },
+      {
+        "pipelineId": "pipeline-608488b4-6294-4f6f-aff2-ed5e94bce43a",
+        "taskId": "task-a1cbd563-daa1-4e36-8289-9ce8da2993cf",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462977440,
+        "durationMs": 60839,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 67,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:f9c1ed5e0f19421c9163dab745bbb8fcf8214ea87d6d21297a4986b50a156b48",
+          "sequenceNumber": 707
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x659400aabf6cf3c9b72c6c2b33cf31817523c2cbb5b22be4ba093f7ce85b8973",
+          "amount": "12000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 190,
+          "trigger": 184,
+          "report": 180,
+          "evidence": 707,
+          "settlement": 788
+        }
+      },
+      {
+        "pipelineId": "pipeline-5d543d84-e372-4459-b271-7d731a9d64be",
+        "taskId": "task-5cf6c73c-e80a-4143-9d9f-04cee0de9568",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462977374,
+        "durationMs": 46200,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 68,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:2d962e6aa16035544a8a58c9184d7c219701b660bce8fbc82145d06aa4d42f8b",
+          "sequenceNumber": 701
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x0c45363d6d31e05038405c44af5b6fd749da1dbf44b8a30688c9ea5b09611dd6",
+          "0xdaf53282ef81e5e39df3c93a58f7fe70b0ca33c94db63914ba51e351f6c6041d",
+          "0x76220417fe93aa0abaff8a71f6d49bb9d5a312f4791c6a674d683febae99ffad",
+          "0x372c77ee1b3f13211b83986029e4b2e2cdef8a554c371b0831eac14a8e293b52",
+          "0xa2a7724d60daa9365902e6c189c4549b70d0434094a57bfface5abd92cdd7547",
+          "0x860f282e5a19254749a1db80156ea8aa9877f6ea82dfb6e31f915a15a258a5b1"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 188,
+          "trigger": 183,
+          "report": 176,
+          "evidence": 701,
+          "settlement": 767
+        }
+      },
+      {
+        "pipelineId": "pipeline-93de388e-e357-4dc0-bf8b-6938df61351c",
+        "taskId": "task-5cf6c73c-e80a-4143-9d9f-04cee0de9568",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462977374,
+        "durationMs": 26826,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:7e538ae68d5de2eaba68342840bf3e40076cb12d9744980496462098f2a40a5e",
+          "sequenceNumber": 695
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x74495f050da0d78c62be142505fb6ade7690e9689cf85751d5fd92f27416b1f9",
+          "amount": "12000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 187,
+          "trigger": 183,
+          "report": 172,
+          "evidence": 695,
+          "settlement": 765
+        }
+      },
+      {
+        "pipelineId": "pipeline-e6a2405e-41e3-4e47-9c86-83e83a8be037",
+        "taskId": "task-1a6dd935-c4f2-47d8-bc09-a22660bfb1f5",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462869619,
+        "durationMs": 70200,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 66,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:7b1cf526e50c7ab7523a1433469a54d96d7c372537bbf5a266f3894621dae9e9",
+          "sequenceNumber": 655
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x55b061bd977e4e5a14fbb361eb3808de71b13059fbcf9f60c28587b6d9a11969",
+          "amount": "12000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 172,
+          "trigger": 162,
+          "report": 168,
+          "evidence": 655,
+          "settlement": 764
+        }
+      },
+      {
+        "pipelineId": "pipeline-9609d9d8-9d0d-48e1-a24a-716404b74823",
+        "taskId": "task-1a6dd935-c4f2-47d8-bc09-a22660bfb1f5",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462869619,
+        "durationMs": 57900,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 67,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:18ae4cfd232f32bc72f5e9887105a727b02922d19b60ec8c14e1a2d7262ce10c",
+          "sequenceNumber": 646
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0xbf126a58d8188979a4f3292e94bd03f7a6c7dc124a221eedcf7509e4c5528605",
+          "amount": "12000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 171,
+          "trigger": 162,
+          "report": 164,
+          "evidence": 646,
+          "settlement": 763
+        }
+      },
+      {
+        "pipelineId": "pipeline-9d74d84c-a934-4e5a-a1de-5e449ffccfcc",
+        "taskId": "task-a2ab4b6f-2871-4b6a-ba66-e7da454f5dd7",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462869588,
+        "durationMs": 45446,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 68,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:1a7b9d72411190807559ad519305ec4f5bd5f5a07b3dbd9b529b0e4faa917ddf",
+          "sequenceNumber": 639
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x5e2178115d584b58dd8ac68e6c4b6225c23e06a0622d53c5f0be2318fd07898d",
+          "amount": "12000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 167,
+          "trigger": 161,
+          "report": 161,
+          "evidence": 639,
+          "settlement": 762
+        }
+      },
+      {
+        "pipelineId": "pipeline-c6485f80-5485-480f-a0f1-aa02483783f2",
+        "taskId": "task-a2ab4b6f-2871-4b6a-ba66-e7da454f5dd7",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462869588,
+        "durationMs": 27992,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 68,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:b20a91b71de00f00485e3354a2107e36fce9e7eb28a1935f687449f3c43bbd99",
+          "sequenceNumber": 635
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x09068e9e1b9d812f2e9896070b1d1575a889030cdcee1366c7e2adf36ff4073a",
+          "amount": "12000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 165,
+          "trigger": 161,
+          "report": 156,
+          "evidence": 635,
+          "settlement": 761
+        }
+      },
+      {
+        "pipelineId": "pipeline-2c415332-2b50-4613-8dbe-044547c50792",
+        "taskId": "task-9c43f567-031e-4cf7-8c8f-f36b0dbe5ef2",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462804460,
+        "durationMs": 74219,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 64,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:bd4c54c74e4d6d71000a7eaa5ddb2dc28e3ed10689189cb184a7e2b2fd338bcc",
+          "sequenceNumber": 616
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x7e6c0f184a783137ea6476b845e89b8257bea3c5eb4b9a415d3ec82053fa72ec",
+          "0x072907144a29239bafa57ff483c5c96401994505fcae19cc9e9110e3419a2fd8",
+          "0x0a5858a07a619609479db441bfb69431ed6fcbe8bbd0dc605022f0eda64c2b83",
+          "0x551e48c77d21225e3651187031fde4d92647bea3a5f947f0bede6240daf03a5b",
+          "0x3c077bbafca5b7aac313cda1f97fe53e3cee407a14575673df5ebad3b287b2a0",
+          "0x01a877902ccc9ff8ffd79801c923cf3acc124948fe958f716ebbd6a35623edc1"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 156,
+          "trigger": 148,
+          "report": 152,
+          "evidence": 616,
+          "settlement": 709
+        }
+      },
+      {
+        "pipelineId": "pipeline-beb1fd47-af31-40c6-96a8-258e81871186",
+        "taskId": "task-9c43f567-031e-4cf7-8c8f-f36b0dbe5ef2",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462804460,
+        "durationMs": 61314,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 66,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:8754e71a3a88cb5d65a0220ebd4d3543fac6432206c2fec8ee13140db1cd3f0e",
+          "sequenceNumber": 592
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0xd2118467bc1fcbe2d77835cea929c3ea5e2a900a3e4487e40a21329cd5275360",
+          "0xa78bff3832b4010a809a0c3ed051d94186dad10ae1a364c65cef7f8306cf9724",
+          "0x3135afb48f666b534939847029fc48fb3bc530821d0c0f6941cc0ec1084f48b7",
+          "0x931e81eb3b186b86ff15c0e713d74c9e8b388aed51ef6c513888617d7ea6ea6a",
+          "0x8a142f68e9ec5e585c817c5578b17283ef3514a5bf8d08172771bf8df192f3b7",
+          "0x284e2182119c1b2d887fc9450b90caa477888a2564a3637155f43b8ba7ad8255"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 155,
+          "trigger": 148,
+          "report": 148,
+          "evidence": 592,
+          "settlement": 666
+        }
+      },
+      {
+        "pipelineId": "pipeline-6fb542ed-8628-4388-8ea8-1bfc9820d921",
+        "taskId": "task-cc87f2c2-0838-4b0c-8602-c375dabe357d",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462804454,
+        "durationMs": 44045,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 69,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:81a4062a8dd75878f3d3f5c936a4ff87688f60cfe04c6c4c738c7940611c02b0",
+          "sequenceNumber": 585
+        },
+        "allAttestationsVerified": true,
+        "settlement": "FUNDED",
+        "settlementTxHashes": [],
+        "refund": null,
+        "sequences": {
+          "blueprint": 152,
+          "trigger": 147,
+          "report": 144,
+          "evidence": 585,
+          "settlement": 710
+        }
+      },
+      {
+        "pipelineId": "pipeline-1bf22106-d0bb-436b-b462-27c8c9149054",
+        "taskId": "task-cc87f2c2-0838-4b0c-8602-c375dabe357d",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462804454,
+        "durationMs": 28114,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:2f93c48d822f3dad265a3ec0a1f3a4a7d3aedf749e6eebf4d1e3e1529f20d846",
+          "sequenceNumber": 579
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x43df37d94b3279f05bb5a17e45a0ee683c42e308ec6211797cb705936dac02b5",
+          "0xdd93e4781a4bd4ce9cc5923559266ac8cd3d3ee05f8afd42d656992d434918b5",
+          "0x8ffe9728d32d76b866c5371409f5c978baff0a85bb4adba932504986595adead",
+          "0xfeb56c7cea601d50a0a817a8171b77640bfef786c7b8a0b24149bd68c3c246ed",
+          "0x866f9786dd84f62885efa4c6921ce48b9934f454067df900f79730884a47af07",
+          "0x7161b258755e3d2a86a187a72c26eb5ba2f869ee5d90bb272060385f23a6ff75"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 151,
+          "trigger": 147,
+          "report": 141,
+          "evidence": 579,
+          "settlement": 647
+        }
+      },
+      {
+        "pipelineId": "pipeline-6e7c0734-178d-457b-8777-0a3dab3a854f",
+        "taskId": "task-7d343c45-0eff-4d3a-ab10-9d189a1d6986",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462623314,
+        "durationMs": 77555,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 66,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:c2a2a52192566439a77d1b294d315dfa1622f120f393654c0295efa2abb993ed",
+          "sequenceNumber": 534
+        },
+        "allAttestationsVerified": true,
+        "settlement": "FUNDED",
+        "settlementTxHashes": [],
+        "refund": null,
+        "sequences": {
+          "blueprint": 138,
+          "trigger": 130,
+          "report": 137,
+          "evidence": 534,
+          "settlement": 536
+        }
+      },
+      {
+        "pipelineId": "pipeline-2dd295bc-23e3-42ae-9020-1a819091040a",
+        "taskId": "task-7d343c45-0eff-4d3a-ab10-9d189a1d6986",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462623314,
+        "durationMs": 61325,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 67,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:950bc55ab7ed7ff5ff7d79f7f06e066160725c52518612effbdf37dbf65117ce",
+          "sequenceNumber": 527
+        },
+        "allAttestationsVerified": true,
+        "settlement": "FUNDED",
+        "settlementTxHashes": [],
+        "refund": null,
+        "sequences": {
+          "blueprint": 137,
+          "trigger": 130,
+          "report": 133,
+          "evidence": 527,
+          "settlement": 535
+        }
+      },
+      {
+        "pipelineId": "pipeline-e836feb4-82ac-44b5-9908-3f631e687038",
+        "taskId": "task-b11148aa-0468-4b20-b7f1-c06e83148aba",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462623259,
+        "durationMs": 51295,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:f969202275cea61b8afa405af0bba47cad5b6dc40da6e79bb18c0f155e23c3f9",
+          "sequenceNumber": 520
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x19354dfd2dd3d6f1ff7bc2f1b7517459c6da255b6ac89b654284ab55e0beb5b2",
+          "0xed06e1f5291cb7ffcac439f1fff5fef867c88940521b3b7c90c4ce1a852d2e32",
+          "0xd881f711f56f8ac649acbbcf09a56a62577d6ec1ff33d1efd799e41b2d0887ad",
+          "0x2ff2fa7c7c6562b6aafb6b955c6d2a62bd5fc0fe66e52d43208cb0f742b8172b",
+          "0xbe62769b627d1022cb825163adc946b6512152399a980998b1b951b6482eb193",
+          "0xf85eeb4bf4a96dd3558befc657fadb193ff6152e2c027ff84b6a614157756a21"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 134,
+          "trigger": 129,
+          "report": 129,
+          "evidence": 520,
+          "settlement": 688
+        }
+      },
+      {
+        "pipelineId": "pipeline-6475af34-8c22-422b-9290-2e6ef07955a4",
+        "taskId": "task-b11148aa-0468-4b20-b7f1-c06e83148aba",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462623259,
+        "durationMs": 33990,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:493a92c9525138ddbbd5ad8be821638235273892c4e8ed92832aedc91ccef363",
+          "sequenceNumber": 513
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0xfe3839588b208288f0f78e03ba73e90a968104e1eb89031413aa9a7ef7d225a5",
+          "0x322434995b52d2f2db2ad0589569ffee2cb75ce510ad09ed8ffecfdc0b5d6bbd",
+          "0xa86b4841380f327da9b45a017ce91c37986ae6350940dcfc1d658acc6979d867",
+          "0xbb4d02930920a025efb57c83ad319c0a97691bd1175dda1d23d26b988e1c1472",
+          "0x937d09855b39d1b80ff27a54f7bbbb7e80c6f719dbe0226107fecb52f067b808",
+          "0xde834c55acb1ed006008cca162596cb5dd48e55d6d07efa9da91c4bb9af750bb"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 133,
+          "trigger": 129,
+          "report": 125,
+          "evidence": 513,
+          "settlement": 652
+        }
+      },
+      {
+        "pipelineId": "pipeline-5b504628-c446-49a5-98ad-2804912c9954",
+        "taskId": "task-88068fa2-b68a-4f94-b1d6-0ab2993bcfd6",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462462874,
+        "durationMs": 76086,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 65,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:e424261dbde09546c5d19ff5cbd193c6e80af5c3687c553e8855957721ed4d97",
+          "sequenceNumber": 466
+        },
+        "allAttestationsVerified": true,
+        "settlement": "FUNDED",
+        "settlementTxHashes": [],
+        "refund": null,
+        "sequences": {
+          "blueprint": 117,
+          "trigger": 108,
+          "report": 121,
+          "evidence": 466,
+          "settlement": 514
+        }
+      },
+      {
+        "pipelineId": "pipeline-adf11e4e-cb9b-403c-888d-adcf034a84f2",
+        "taskId": "task-88068fa2-b68a-4f94-b1d6-0ab2993bcfd6",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462462874,
+        "durationMs": 60154,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 68,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:0ce598f75a30dc04f9b54ec8b420606056346879833b65c9ea0a20b5c6419683",
+          "sequenceNumber": 460
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x454369323ff473450bedb8781232f71c465de5bc1b86d22dde12a7eaf1137473",
+          "0x436d7156006f66c4c45f29e9da0e2c28b70996cc70eebd5558ba6a2300978e3f",
+          "0xbd65bf0b7116c424db22297d22df9baa328fc091abc9176f46e5b54ddce4a96c",
+          "0xa7090400f21750ae4135e66fba2dfebaa198f1014cc7e91ee1c935cc8ff2d809",
+          "0xb145f072dabd31b4e84e583ebef54860f681323eb78c3a43f919c0274d626ec8",
+          "0x08c6d389170a1a3245c742bce8240fa400f41b9b8baae20c765f3d911c447754"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 116,
+          "trigger": 108,
+          "report": 117,
+          "evidence": 460,
+          "settlement": 481
+        }
+      },
+      {
+        "pipelineId": "pipeline-923e3220-9d96-4170-bacc-48c8011baaf7",
+        "taskId": "task-d9afbfd9-1b82-4cbb-96e2-1b635eeebd97",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462462820,
+        "durationMs": 45906,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:0abdf8b902877d64b703bc60c7b7976d94a85ba83917ae8e47bb072a66a2c906",
+          "sequenceNumber": 453
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x44cb91a03da1ef8dedbaa6f413d1287679baf0cc1f495fe4b4328178b639b102",
+          "0x7ba9a1d719afcc4f61a2e5c8c4465c2b6713c5cd175fb00b33bba7bb5eb9483d",
+          "0x2693e97f72cb8dd442d85e5dc1e405a6a74de514d4df2236d919e153ebb11441",
+          "0x1d758c9ad2711e2954070f515802436d6ec85b65afb24197f437f36126a39bf9",
+          "0x5bcdafd68c431274cc2275b5fe7c38429580330dde1b68f4cb9c4f47c5fcac00",
+          "0xd243ad0f5e9802304903a75030865c3ee9205caa8bf404c69ac88b2f4a874a5d"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 113,
+          "trigger": 107,
+          "report": 112,
+          "evidence": 453,
+          "settlement": 470
+        }
+      },
+      {
+        "pipelineId": "pipeline-b998cf4a-b619-4f48-8883-aec6dfb9bbb2",
+        "taskId": "task-d9afbfd9-1b82-4cbb-96e2-1b635eeebd97",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462462820,
+        "durationMs": 33028,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:f266317876f6cc150ec59f6c0c48c59c3f04e5366f19ed698636dcd0623aa1bd",
+          "sequenceNumber": 447
+        },
+        "allAttestationsVerified": true,
+        "settlement": "FUNDED",
+        "settlementTxHashes": [],
+        "refund": null,
+        "sequences": {
+          "blueprint": 112,
+          "trigger": 107,
+          "report": 108,
+          "evidence": 447,
+          "settlement": 504
+        }
+      },
+      {
+        "pipelineId": "pipeline-b3a4672c-9cdd-40e2-a2f8-beadb6c1fa3f",
+        "taskId": "task-35cba9b7-1fcf-4ec1-a943-476a3562c1f8",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462407914,
+        "durationMs": 69935,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 46,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:06a0b7bcb567b584719ca0943ed4ac068e5a1b09b6283451ed23102eb4cee7cf",
+          "sequenceNumber": 436
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x8fda0e0d522bd3a81f7edc5b09ff35813c09a7452641562e39f3741dcfd79c8d",
+          "0x0fd2d30e0dc0b362f606a80823d8062acb04e52a100d05a5688734506fd7fb36",
+          "0x0523bd740b07d9a78d1b3ffe9393fcc9929d0820726fa776555702afb8849cc4",
+          "0x17d2dafeed106890770311387c4efd1caf05032996d8d6dec06591a8e43f52fd",
+          "0xa8a0d23b42fea02a67007b68ea0f0a54acc8aaecf498a1103812c8d3352a57ca",
+          "0x1c34ff83a36ba0be75078dc4f6025b7a09bb3d188692ff6b5f82aa14411db3ae"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 102,
+          "trigger": 94,
+          "report": 104,
+          "evidence": 436,
+          "settlement": 472
+        }
+      },
+      {
+        "pipelineId": "pipeline-726c3e62-d29d-4ebf-8e42-311218280958",
+        "taskId": "task-35cba9b7-1fcf-4ec1-a943-476a3562c1f8",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462407914,
+        "durationMs": 54546,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 49,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:dc7b7056d8b3f33ad526db4207f7dc38358f38875425c1f676d509b3b5f12ab4",
+          "sequenceNumber": 401
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x9bc1a086efa564e874dd11bac92fb09e8b9a5b11f0e387bdb1493d0bed7936f5",
+          "0x6d3e36929b76fb1685a653fb54016006c06439d897a7837157a48dd14d7c021b",
+          "0x1ec4ff31b242dff83598abd801e6f4b379b78437409e7058abe669d880a00cf7",
+          "0x4fdfced8155d5ef2dbab8c79ab17f201889de0a85bc91898cb0ba1ee466097d2",
+          "0x3946f1d1afa1d96461312469414fbba1617c4cc7bc81d74ed647800dfc0776a8",
+          "0xb4527768574842b042663cf19244d31d0c1dcddd7c1b81af8be7aeed0cfabe08"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 101,
+          "trigger": 94,
+          "report": 100,
+          "evidence": 401,
+          "settlement": 468
+        }
+      },
+      {
+        "pipelineId": "pipeline-63c01881-928a-41ee-814b-5dee9430a870",
+        "taskId": "task-f20d3a88-63e4-431f-bda5-83f7de2a6975",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462407889,
+        "durationMs": 44311,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 51,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:6d298a59af64dab65e667b1cd922e406efc1141e93dad7a17f8fd50bde3dfad0",
+          "sequenceNumber": 394
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x42fd2c71e7ee5ec9ac09ea484856a4ea26c349cd52d3d9dc3f8b1ca0e985123b",
+          "0xd11080c4415caf978bb3f4d1c3e53f4a801271274e3ade43de8a34c74deb04fe",
+          "0x9a4527d4ba7d0e74b2d21a390dfd21f30f1f8175d06850669ea0f08e6216018e",
+          "0xea94a817c32e9ab64087e69232b405e0d28bc3457547437a53e044e45085d0b7",
+          "0x0e5965802c25d048ecc7cabfa982879e2c6731c1f8c1b40f930535f20f621a90",
+          "0x81f6153131834942b8b066d571f99db1778ed0aedf4dfd49bd71c68096d6c707"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 98,
+          "trigger": 93,
+          "report": 96,
+          "evidence": 394,
+          "settlement": 575
+        }
+      },
+      {
+        "pipelineId": "pipeline-80c4dbb2-d3cc-4d9d-a742-96de69acbc28",
+        "taskId": "task-f20d3a88-63e4-431f-bda5-83f7de2a6975",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796462407889,
+        "durationMs": 31111,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 52,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:ebc327ff47aedad35cb3299f305c28ec02dacd8fc6f265cd0d81b3c5ef08d4d4",
+          "sequenceNumber": 389
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x7b427a3dfaf469afbaf00a0179a260d361685f8644c77c164c8037772c592e49",
+          "0xc3dca780fec58ebca452d28d86b212cc96f4ad81a931068663012aa42edd2c79",
+          "0x52458f7ccb1c4ad1d24ebab1aa02af052dc1fb8261e3e85c18603bdecc11d804",
+          "0xb04c13e958b381972f866b8df2e8f72af0bcc11fe9a5e0e3f56823d2862b5f07",
+          "0x7004d6625a36b9e24a0faa3881b4c2f4776c8c12d3d4ec85c381b8ac63dc4c0e",
+          "0xfdedbc33bd38d02ded440402aa64d490aa0b1addf926d2bc2e9e7ebd56001e17"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 97,
+          "trigger": 93,
+          "report": 93,
+          "evidence": 389,
+          "settlement": 538
+        }
+      },
+      {
+        "pipelineId": "pipeline-4f565ebf-4592-47d9-b2df-f39248ca0820",
+        "taskId": "task-13787b95-d5bb-484f-bbc4-d6d661e844a2",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796460847269,
+        "durationMs": 74457,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 31,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:b64b6296a89d339a49066a7bff4ed3f787654fabf03ead3404ae3af2e59f52ef",
+          "sequenceNumber": 341
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x621f2a882559342e20225d2a0ea20d8231bfc8b5e22906c88955885add38524d",
+          "0xa953247ce55d832ede99d49fe02f4414b5171a646a203432d77030a375e0fd94",
+          "0x242c509712ee5d8c8d39bb925ad7f3d46d69474764ab0f8fad8a88b757b30401",
+          "0xe927c57f15a3c48161b91ed8cc695a48230cbd5391d32d691702d297880a3adb",
+          "0xaad31183f87dfcc46dca0ce48fdf653c39d1872a3df4a59610239299ed0fb8eb",
+          "0x9105d61ae0f99b50735a2c01526f47ad25cb2185220f8183d00160f1a082acbc"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 84,
+          "trigger": 76,
+          "report": 89,
+          "evidence": 341,
+          "settlement": 350
+        }
+      },
+      {
+        "pipelineId": "pipeline-4d0eaa6e-8a42-4791-884f-84d8787b570e",
+        "taskId": "task-13787b95-d5bb-484f-bbc4-d6d661e844a2",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796460847269,
+        "durationMs": 58981,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 33,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:376efc7bc8d635a4d2ae9c4d9f1db8bdf4da7490ff4b9777ee010404c31aa885",
+          "sequenceNumber": 334
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0xe6b3dfe4dff504c3a62ce33db9aae4dd0e3581b9df2b90a792ba9ba19d0cbbdc",
+          "0x83d24e16d6a151dcbc9216a4615788db7c8eb944fa85c89999cd56dd850e46ff",
+          "0x886581e4bd2ec7525f5b7313f26ff45501bac4eecff4adb7d9119171545c51dc",
+          "0x5c775654de4c20f6e2239a60eeaf9dcff2c228d169b76db6069757b7b15a1455",
+          "0x202ce8e06d232aee3902bba017977bc5eb47bf5f2d61e58cd05d57127b9ab7e2",
+          "0x70a2b0ce0c9d3f099deeeadeadd10da41be4537d9c55a3ea76cb798bc0dd2af4"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 83,
+          "trigger": 76,
+          "report": 85,
+          "evidence": 334,
+          "settlement": 348
+        }
+      },
+      {
+        "pipelineId": "pipeline-ef04847c-d2d3-4ea2-bc7a-7a601041513a",
+        "taskId": "task-52d60c51-a95d-4deb-b850-56ba8268b1ed",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796460847228,
+        "durationMs": 40042,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 38,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:fea2f44bd0139d258aa2eba16947790497457cbde7666617dfae16ce4178876b",
+          "sequenceNumber": 327
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x9885a6e5a4ffb2eb622ea89281b4c559f9aecb2beab332a982e3cbde42ddc124",
+          "0x75d04d96553f7d93d0dcace84c1e9e67c72950d8ddac1221b3793305673bfc4c",
+          "0x81556c75beaddc0a14ba25f67385c1290b5fa85d549a0240fc244ce37066ad6a",
+          "0x5acb38fe203aecbc71dd90a71d95b87160e7faf243360ddd51932aaddada656d",
+          "0x126985e0054128243beaaf4a48c0ac22a936f6421f949255433fabf0b3dff91c",
+          "0xae0fd7f19d56d6ace444ae08270ea70ebdcecb4869a07ee7fa4bd705fe77758c"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 80,
+          "trigger": 75,
+          "report": 80,
+          "evidence": 327,
+          "settlement": 346
+        }
+      },
+      {
+        "pipelineId": "pipeline-02a3447c-01aa-4154-8854-3eb4c39ffef3",
+        "taskId": "task-52d60c51-a95d-4deb-b850-56ba8268b1ed",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796460847228,
+        "durationMs": 28777,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 38,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:882175f5b8c233373bba89de4f9b3e52475b1aa749298050e4ba7c2e1b4c787c",
+          "sequenceNumber": 321
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x2aef4f533521648e988ae37e5034635b117c276999dd3e14a07d4ee13865a133",
+          "0xabe7393975c0f93a5a83994f3e7d821c5d6993ec8f141d1ac0a6c1ce25b092ec",
+          "0x9b38c698f7cbf87adc88e462141abe6ab5e3349ab81766c9305663ccdbcd486c",
+          "0x43e3c74c8aee87f87f014b112c5e02f64ff749f9bf4c5301585b271da2bf6aee",
+          "0x315eb1c9debab5cf3300f8fbdeb9f0d1ee9d6064f3b7bab32cef96288c04d5fa",
+          "0xbd5a8d26634762dabef98d1da4304674294fc40ca8a86b27a3d3ada7b649e30e"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 79,
+          "trigger": 75,
+          "report": 77,
+          "evidence": 321,
+          "settlement": 344
+        }
+      },
+      {
+        "pipelineId": "pipeline-f313df05-0306-4d99-ac30-f0780a4e07f0",
+        "taskId": "task-04e7771a-e12d-4adc-bbf8-6314c234b58d",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796457337672,
+        "durationMs": 34140,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 38,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:eea9e204c86de3685c3b214ef1e109a6c5d40a61d4638f174fd939ca6d971b7d",
+          "sequenceNumber": 282
+        },
+        "allAttestationsVerified": true,
+        "settlement": "SETTLED",
+        "settlementTxHashes": [
+          "0x58f739a42da2c9bbc8e0e4035b5ed867f5ee9b95c86895f63f755a636b561906",
+          "0xbee2762f027dd982823d8e3f77de5a20e06d6c4044ea95799630238e76dc9d47",
+          "0x7a6957e58a6150a4dfc2f5b5f4474b2660026145fc0ed20cef7c80bf0f1d42cc",
+          "0xe39231e22424d63392b7778b9be5211f395c61336a54d36e6264a2ddb32a3634",
+          "0x8ce89184b0ad8657c6aef3c711acbf97c2d43d2c0d9c9f86e4d5db6ccbb74dd9",
+          "0xd58a2220aa1a0dc4c80b632076c62e9d63eb6949b8bae61352936d5f0bed3dbf"
+        ],
+        "refund": null,
+        "sequences": {
+          "blueprint": 73,
+          "trigger": 71,
+          "report": 74,
+          "evidence": 282,
+          "settlement": 284
+        }
+      },
+      {
+        "pipelineId": "pipeline-4bde9791-a7dd-4426-ba5b-2a5a1c6e4f83",
+        "taskId": "task-1e2c5aef-f009-407a-87e8-edcfb7a419b3",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456165020,
+        "durationMs": 115628,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 39,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:adea81c43869365e3c35549da601d435c189b87ac7c4da34aec32ea309ba5ecd",
+          "sequenceNumber": 262
+        },
+        "allAttestationsVerified": true,
+        "settlement": "PENDING",
+        "settlementTxHashes": [],
+        "refund": null,
+        "sequences": {
+          "blueprint": 43,
+          "trigger": 25,
+          "report": 68,
+          "evidence": 262,
+          "settlement": null
+        }
+      },
+      {
+        "pipelineId": "pipeline-bb4ce6b1-8261-409b-8937-f0b69bd61093",
+        "taskId": "task-1e2c5aef-f009-407a-87e8-edcfb7a419b3",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456165020,
+        "durationMs": 105240,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 36,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:c468819cf3116458ef54f5fb90f0142007ee7f7f9d8b6d751ccba1ca4eedb71a",
+          "sequenceNumber": 251
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0xbff83340350325bfd801ee7ba097a5f742cc7e5c54b39f6862534d54fbb1e0e9",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 41,
+          "trigger": 25,
+          "report": 63,
+          "evidence": 251,
+          "settlement": 274
+        }
+      },
+      {
+        "pipelineId": "pipeline-80ca5478-42cc-4767-98e5-0d7d3cea4b6a",
+        "taskId": "task-1e2c5aef-f009-407a-87e8-edcfb7a419b3",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456165020,
+        "durationMs": 94260,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 37,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:e2572d51fe14d5b004ff96a90ad3364d69e64fc18aef693b47db4c26775f1d74",
+          "sequenceNumber": 242
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x010e1d872aa92821e7a50870f902efd59d91101db1bd2bd48459e14075fbdd7d",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 40,
+          "trigger": 25,
+          "report": 56,
+          "evidence": 242,
+          "settlement": 272
+        }
+      },
+      {
+        "pipelineId": "pipeline-cb8f9ef9-9bdf-41e5-8521-0010d07f8cdf",
+        "taskId": "task-34e4bad2-9086-48b6-ad67-16d958bb384c",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456164969,
+        "durationMs": 82258,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 32,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:aa39bffce016ef8efc1b30f055e4c9eefc41a4dd0b19b425f87893c14eb7ee07",
+          "sequenceNumber": 232
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0xf2e9b142cb5dfa57eb09ad1b06384fed650239ede71f2d0dc0e56c34aea37415",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 39,
+          "trigger": 24,
+          "report": 50,
+          "evidence": 232,
+          "settlement": 270
+        }
+      },
+      {
+        "pipelineId": "pipeline-55fa7505-28c1-496f-99c1-94213ed3983e",
+        "taskId": "task-34e4bad2-9086-48b6-ad67-16d958bb384c",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456164969,
+        "durationMs": 68202,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 29,
+        "riskLabel": "LOW",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:a2ab4a8ea05c95b5a1acd674e32c9506da9840c5d0daa5a5f680f5e9f607e6fe",
+          "sequenceNumber": 222
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x363da09d036b0fb5e85432b058108737b88241950444b16ef28d2435d1d06f4f",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 35,
+          "trigger": 24,
+          "report": 44,
+          "evidence": 222,
+          "settlement": 271
+        }
+      },
+      {
+        "pipelineId": "pipeline-8400bf2b-dc30-4715-af09-9232b7095415",
+        "taskId": "task-34e4bad2-9086-48b6-ad67-16d958bb384c",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456164969,
+        "durationMs": 57778,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 28,
+        "riskLabel": "LOW",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:cc8a4009000c3f2a957c7358577eca8380561d09b2f705707db2ca2803356bf0",
+          "sequenceNumber": 214
+        },
+        "allAttestationsVerified": true,
+        "settlement": "PENDING",
+        "settlementTxHashes": [],
+        "refund": null,
+        "sequences": {
+          "blueprint": 34,
+          "trigger": 24,
+          "report": 39,
+          "evidence": 214,
+          "settlement": null
+        }
+      },
+      {
+        "pipelineId": "pipeline-24607b05-0edc-47b5-ad67-8f11574a05f4",
+        "taskId": "task-df727ac7-a47a-411f-bff2-2bf96fe63d2f",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456164907,
+        "durationMs": 39002,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 30,
+        "riskLabel": "LOW",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:42d80683ce82296657470e65d510e54bd4b4393b4ebc808f21f096f875c23561",
+          "sequenceNumber": 193
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x33b388b95744507dc89af4d736757e2b29a980b3355e8bb38a2d606e39726c9d",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 33,
+          "trigger": 23,
+          "report": 26,
+          "evidence": 193,
+          "settlement": 269
+        }
+      },
+      {
+        "pipelineId": "pipeline-1235336f-2bdb-4baa-9278-6432b123e8e7",
+        "taskId": "task-df727ac7-a47a-411f-bff2-2bf96fe63d2f",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456164907,
+        "durationMs": 48719,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 35,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:fac0f26ff32a0ea683bbf16b5e7d53ee69f34b506eb616c5e9c527fa38a072f5",
+          "sequenceNumber": 205
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0xe6b1703754119d83047ceee21242ad712ef2fa3a7e5489c269348c17ffb9c055",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 29,
+          "trigger": 23,
+          "report": 32,
+          "evidence": 205,
+          "settlement": 267
+        }
+      },
+      {
+        "pipelineId": "pipeline-3ae5546d-98e9-442f-b665-8c46d6f9f4a4",
+        "taskId": "task-df727ac7-a47a-411f-bff2-2bf96fe63d2f",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796456164907,
+        "durationMs": 23162,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 37,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:5b4ac7b530c1f6afffee8fc80574c70f7cfae46a93de66ba300989b3205fc269",
+          "sequenceNumber": 158
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x9eb8bdf93e3930b6ef30a0a028f94dded20aa568475705f2a76108c2c700a480",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 28,
+          "trigger": 23,
+          "report": 21,
+          "evidence": 158,
+          "settlement": 268
+        }
+      },
+      {
+        "pipelineId": "pipeline-33a0d703-a414-437f-a86f-bd4aed265171",
+        "taskId": "task-a151c597-382b-4aea-8a79-e585762582da",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796455641174,
+        "durationMs": 54295,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 62,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:5373cfe636ee9a0100eff780e5e16823569fd6c1e2a3d6e3db4bb5c537c44d12",
+          "sequenceNumber": 64
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x96cf099eb0c2904fa808ed1a4064a848a253eb7ca3745f0a476f8c90b9392735",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 14,
+          "trigger": 6,
+          "report": 16,
+          "evidence": 64,
+          "settlement": 266
+        }
+      },
+      {
+        "pipelineId": "pipeline-455e4074-5371-4df2-8129-5d21dc95f167",
+        "taskId": "task-a151c597-382b-4aea-8a79-e585762582da",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796455641174,
+        "durationMs": 44455,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 66,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:b83eaf035df3391fa9b785814b2b18980f051d3d6a8359c161e1fc74175b99f5",
+          "sequenceNumber": 58
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0xccebcb185b722f08e1a4c491df4ff8edd09c6e3171160437cb996eb670115bf1",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 13,
+          "trigger": 6,
+          "report": 12,
+          "evidence": 58,
+          "settlement": 264
+        }
+      },
+      {
+        "pipelineId": "pipeline-216ee951-cb6b-4ab6-94ec-a7ec8999a157",
+        "taskId": "task-c5b0d883-c4c1-4ba7-b4e3-5f0078349614",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796455640260,
+        "durationMs": 32160,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 66,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:92664a085cf897f5a3a0131ff2144e63938c918b34e5efcc76b241991d92e308",
+          "sequenceNumber": 50
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0xb1ec7f3ce9ff7520cb5dddb046a8d18950134513b5a908872365f59166e57360",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 10,
+          "trigger": 5,
+          "report": 8,
+          "evidence": 50,
+          "settlement": 263
+        }
+      },
+      {
+        "pipelineId": "pipeline-a74512eb-91cb-469c-a304-8ae1a112ed14",
+        "taskId": "task-c5b0d883-c4c1-4ba7-b4e3-5f0078349614",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796455640260,
+        "durationMs": 22740,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 70,
+        "riskLabel": "HIGH",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:b5a4182ba76c373a90eeb172e95a294754b58331eef87f1c845bfc37c459bd64",
+          "sequenceNumber": 45
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x8d5fe2b18e192095ca7440cfd09658534238af33d744204dafd5e633e6eb9d54",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 9,
+          "trigger": 5,
+          "report": 4,
+          "evidence": 45,
+          "settlement": 265
+        }
+      },
+      {
+        "pipelineId": "pipeline-7df8f7c2-b3eb-4871-8c80-317df29f97b6",
+        "taskId": "task-9d5b2c5b-5baa-4840-8f0d-640ce41ca2f8",
+        "status": "COMPLETED",
+        "currentStage": null,
+        "stageCount": 3,
+        "attestationCount": 5,
+        "expectedAttestations": 5,
+        "missingAgents": [],
+        "startedAtMs": 1796455313574,
+        "durationMs": 24593,
+        "durationFinal": true,
+        "reportPublished": true,
+        "riskScore": 56,
+        "riskLabel": "MODERATE",
+        "evidence": {
+          "status": "COMPLETED",
+          "bundleHash": "sha256:7a2465f8262860c535c06c45fd778daa45307060474765dcb0d0ea7ab2eff18e",
+          "sequenceNumber": 7
+        },
+        "allAttestationsVerified": true,
+        "settlement": "REFUNDED",
+        "settlementTxHashes": [],
+        "refund": {
+          "txHash": "0x0b8b85cee8c113254aefe4b2e6301ae5f2c23255f8c5f5777bde50d9eb3bc616",
+          "amount": "13000",
+          "payer": "0x5AD0F04D2C4Aa649888078eD20697D2CC3A11409"
+        },
+        "sequences": {
+          "blueprint": 3,
+          "trigger": 1,
+          "report": 2,
+          "evidence": 7,
+          "settlement": 273
+        }
+      }
+    ],
+    "totals": {
+      "completed": 52,
+      "failed": 1,
+      "running": 0,
+      "stalled": 0,
+      "avgDurationMs": 141146,
+      "failedTasksWithoutPipeline": 1
+    },
+    "settlementAgentActive": true,
+    "unavailable": []
+  }
+}
