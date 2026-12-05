@@ -22,20 +22,6 @@
   background: var(--o-bg);
   color: var(--o-ink);
 
-  /* React Flow reads these. */
-  color-scheme: light;
-  --flow-node-text: #101216;
-  --flow-grid-color: rgba(16, 18, 22, 0.09);
-  --flow-edge-color: rgba(86, 92, 102, 0.7);
-  --flow-node-done-bg: rgba(28, 125, 79, 0.1);
-  --flow-node-done-border: rgba(28, 125, 79, 0.55);
-  --flow-node-done-shadow: transparent;
-  --flow-node-active-bg: rgba(39, 72, 232, 0.09);
-  --flow-node-active-border: #2748e8;
-  --flow-node-active-shadow: transparent;
-  --flow-node-active-glow: rgba(134, 162, 255, 0.0);
-  --flow-node-pending-bg: #ffffff;
-  --flow-node-pending-border: rgba(16, 18, 22, 0.2);
 }
 
 .obs ::selection {
@@ -662,83 +648,10 @@
   color: var(--o-muted);
 }
 
-.obs .mainGrid {
-  margin: 0;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 24px;
-}
-
-.obs .flowPanel {
-  min-height: 0;
-}
-
-.obs .reactFlowWrap {
-  height: 480px;
-  background: var(--o-bg);
-}
-
-.obs .react-flow__attribution {
-  background: rgba(242, 243, 244, 0.85);
-}
-
-.obs .react-flow__attribution a {
-  color: var(--o-muted);
-}
-
-.obs .react-flow__controls {
-  box-shadow: none;
-  border: 1px solid var(--o-line);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.obs .react-flow__controls-button {
-  background: var(--o-surface-2);
-  border-bottom: 1px solid var(--o-line);
-  fill: var(--o-ink);
-}
-
-.obs .react-flow__controls-button:hover {
-  background: #e3e6ea;
-}
-
-.obs .react-flow__node {
-  border-radius: 12px !important;
-}
-
-.obs .rfNodeLabel strong {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.obs .rfNodeLabel span {
-  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
-  font-size: 11px;
-  color: var(--o-muted);
-  overflow-wrap: anywhere;
-}
-
 .obs .flowEmpty {
   color: var(--o-muted);
 }
 
-.obs .flowLegend {
-  padding: 14px 24px;
-  border-top: 1px solid var(--o-line);
-  gap: 8px;
-}
-
-.obs .flowLegend span {
-  padding: 4px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--o-line);
-  color: var(--o-muted);
-  font-size: 12px;
-}
-
-.obs .legendDone { border-color: rgba(28, 125, 79, 0.55); color: var(--o-good); background: transparent; }
-.obs .legendActive { border-color: rgba(39, 72, 232, 0.6); color: var(--o-accent); background: transparent; }
-.obs .legendPending { background: transparent; }
 
 .obs .feedPanel {
   display: flex;
@@ -950,10 +863,6 @@
     border-left: 1px solid var(--o-line);
   }
 
-  .obs .mainGrid {
-    grid-template-columns: 1fr;
-  }
-
   .obs .postCard {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -1006,3 +915,286 @@
   }
 }
 
+
+/* ---------- pipeline graph ---------- */
+
+.pgHead {
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.pgProgress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--o-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pgProgressTrack {
+  position: relative;
+  width: 140px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--o-line);
+  overflow: hidden;
+}
+
+.pgProgressFill {
+  position: absolute;
+  inset: 0;
+  background: var(--o-accent);
+  transform-origin: left;
+  transition: transform 700ms var(--o-ease);
+}
+
+.pgBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pgCanvas {
+  min-width: 0;
+  padding: 12px;
+  background: var(--o-surface-2);
+  overflow-x: auto;
+}
+
+.pgScroller {
+  position: relative;
+  margin: 0 auto;
+}
+
+.pgStage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+}
+
+.pgEdges {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pgEdge {
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 300ms var(--o-ease);
+}
+
+.pgEdge.is-done { stroke: rgba(16, 18, 22, 0.5); }
+.pgEdge.is-ready { stroke: rgba(16, 18, 22, 0.3); stroke-dasharray: 4 8; }
+.pgEdge.is-idle { stroke: rgba(16, 18, 22, 0.16); stroke-dasharray: 3 8; }
+
+.pgEdge.is-active {
+  stroke: var(--o-accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 9;
+  animation: pgFlow 900ms linear infinite;
+}
+
+.pgPacket {
+  fill: var(--o-accent);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+@keyframes pgFlow {
+  to { stroke-dashoffset: -16; }
+}
+
+.pgNode {
+  position: absolute;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--o-line);
+  background: var(--o-surface);
+  color: var(--o-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition-property: translate, border-color, box-shadow, opacity;
+  transition-duration: 200ms;
+  transition-timing-function: var(--o-ease);
+}
+
+.pgNode:hover {
+  translate: 0 -2px;
+}
+
+.pgNode.is-selected {
+  box-shadow: 0 0 0 2px var(--o-bg), 0 0 0 4px var(--o-ink);
+}
+
+.pgNodeTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.pgNodeTop strong {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pgNodeId {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--o-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pgNodeState {
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 560;
+  color: var(--o-muted);
+}
+
+.pgNode.state-PENDING {
+  border-style: dashed;
+  background: transparent;
+}
+
+.pgNode.state-DONE .pgNodeState,
+.pgNode.state-PAID .pgNodeState {
+  color: var(--o-good);
+}
+
+.pgNode.state-REFUNDED .pgNodeState {
+  color: var(--o-warn);
+}
+
+.pgNode.state-REFUNDED {
+  border-color: rgba(154, 98, 16, 0.5);
+}
+
+.pgNode.state-ACTIVE {
+  border-color: var(--o-accent);
+}
+
+.pgNode.state-ACTIVE .pgNodeState {
+  color: var(--o-accent);
+}
+
+.pgNode.state-ACTIVE::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid var(--o-accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: pgPulse 2.2s ease-out infinite;
+}
+
+@keyframes pgPulse {
+  0% { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.07, 1.12); }
+}
+
+.pgDetail {
+  padding: 24px;
+  border-top: 1px solid var(--o-line);
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 18px 32px;
+  align-items: start;
+}
+
+.pgDetail h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.pgDetail dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px 24px;
+}
+
+.pgDetail dl div {
+  display: grid;
+  gap: 2px;
+}
+
+.pgDetail dt {
+  font-size: 12px;
+  color: var(--o-muted);
+}
+
+.pgDetail dd {
+  margin: 0;
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.pgTxs {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--o-line);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px 24px;
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+}
+
+.pgTxs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--o-accent);
+}
+
+.obs .feedPanel .feedList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: 440px;
+}
+
+@media (max-width: 899px) {
+  .pgDetail {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .obs .feedPanel .feedList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pgEdge.is-active {
+    animation: none;
+  }
+
+  .pgNode.state-ACTIVE::after {
+    display: none;
+  }
+}
+
+/* The graph is the point of this view, so it comes first; timing and the feed support it. */
+.obsPane > .pgPanel { order: 1; }
+.obsPane > .pipelineTiming { order: 2; }
+.obsPane > .feedPanel { order: 3; }

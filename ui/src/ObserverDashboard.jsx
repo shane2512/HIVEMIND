@@ -1,7 +1,7 @@
 ﻿import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import StatsBar from './components/StatsBar';
 import HCSFeed from './components/HCSFeed';
-import PipelineFlow from './components/PipelineFlow';
+import PipelineGraph from './observer/PipelineGraph';
 import NetworkHealth from './components/NetworkHealth';
 import RunStrip from './observer/RunStrip';
 
@@ -535,6 +535,27 @@ export default function ObserverDashboard() {
   };
 
   const rootRef = useRef(null);
+
+  // What the graph needs for the selected pipeline: the telemetry row (settlement, evidence) and each agent's attestation.
+  const selectedTelemetry = useMemo(() => {
+    if (!telemetry || !selectedPipeline) return null;
+    return telemetry.pipelines.find((p) => p.pipelineId === selectedPipeline.pipelineId) || null;
+  }, [telemetry, selectedPipeline]);
+
+  const attestationByAgent = useMemo(() => {
+    const map = {};
+    if (!selectedPipeline) return map;
+    for (const msg of attMsgs) {
+      const payload = msg.message && msg.message.messageType === 'TASK_ATTESTATION' ? msg.message.payload || {} : null;
+      if (!payload || payload.pipelineId !== selectedPipeline.pipelineId || !payload.agentId) continue;
+      const seq = Number(msg.sequenceNumber || 0);
+      const known = map[payload.agentId];
+      if (!known || seq < known.seq) {
+        map[payload.agentId] = { hash: payload.outputHash, seq, ts: msg.consensusTimestamp };
+      }
+    }
+    return map;
+  }, [attMsgs, selectedPipeline]);
   const tabIndex = Math.max(0, TABS.findIndex(([id]) => id === activeTab));
   const updatedLabel = lastUpdatedAt
     ? `Updated ${new Date(lastUpdatedAt).toLocaleTimeString()}`
@@ -693,10 +714,12 @@ export default function ObserverDashboard() {
               </div>
             </section>
 
-            <section className="mainGrid">
-              <PipelineFlow pipeline={selectedPipeline} nodeState={nodeState} />
+            <PipelineGraph
+                pipeline={selectedPipeline}
+                telemetryPipeline={selectedTelemetry}
+                attestationByAgent={attestationByAgent}
+              />
               <HCSFeed items={selectedPipelineLogs} />
-            </section>
           </>
         )}
       </div>
