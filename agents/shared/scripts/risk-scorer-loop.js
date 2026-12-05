@@ -9,8 +9,10 @@ const {
   getLatestTopicSequence,
   publishTaskAttestation,
   readPipelineAttestations,
+  findBlueprintByPipelineId,
   clamp
 } = require('./phase4-utils');
+const { summariesByRole, summariesByLegacyAgentId } = require('./role-map');
 const { getHederaAgentKitContext } = require('../hedera-agent-kit');
 const { askLocalJson } = require('../utils/llm');
 const { startHeartbeat } = require('./heartbeat');
@@ -156,16 +158,15 @@ async function startRiskScorerLoop(custom = {}) {
         }
 
         const attestations = await readPipelineAttestations(pipelineId, 300);
-        const byAgent = new Map();
-        for (const att of attestations) {
-          const p = att.message.payload || {};
-          if (!p.agentId || !p.outputSummary) continue;
-          byAgent.set(p.agentId, p.outputSummary);
-        }
+        // Inputs are resolved by role from the blueprint, so a third-party agent that fills a role is consumed like a built-in one.
+        const blueprint = await findBlueprintByPipelineId(pipelineId);
+        const roles = blueprint
+          ? summariesByRole(blueprint.stages, attestations)
+          : summariesByLegacyAgentId(attestations);
 
-        const wallet = byAgent.get('wallet-analyst-01');
-        const sentiment = byAgent.get('sentiment-01');
-        const liquidity = byAgent.get('liquidity-01');
+        const wallet = roles.has('WalletHistory') ? roles.get('WalletHistory').summary : undefined;
+        const sentiment = roles.has('SentimentScore') ? roles.get('SentimentScore').summary : undefined;
+        const liquidity = roles.has('LiquidityReport') ? roles.get('LiquidityReport').summary : undefined;
         if (!wallet || !sentiment || !liquidity) {
           state.lastAttSequence = Math.max(state.lastAttSequence, seq);
           continue;

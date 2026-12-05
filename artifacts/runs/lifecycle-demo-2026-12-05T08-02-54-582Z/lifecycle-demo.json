@@ -1,0 +1,447 @@
+{
+  "startedAt": "2026-12-05T08:02:54.581Z",
+  "topic": "0.0.11730408",
+  "admin": "0.0.8065270",
+  "events": [
+    {
+      "label": "heartbeat wallet-analyst-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "wallet-analyst-01",
+      "topicSequenceNumber": 400
+    },
+    {
+      "label": "heartbeat sentiment-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "sentiment-01",
+      "topicSequenceNumber": 401
+    },
+    {
+      "label": "heartbeat liquidity-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "liquidity-01",
+      "topicSequenceNumber": 402
+    },
+    {
+      "label": "heartbeat risk-scorer-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "risk-scorer-01",
+      "topicSequenceNumber": 403
+    },
+    {
+      "label": "heartbeat report-publisher-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "report-publisher-01",
+      "topicSequenceNumber": 404
+    },
+    {
+      "label": "revoke sentiment-01",
+      "messageType": "AGENT_REVOKED",
+      "agentId": "sentiment-01",
+      "topicSequenceNumber": 405
+    },
+    {
+      "label": "heartbeat after revocation sentiment-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "sentiment-01",
+      "topicSequenceNumber": 406
+    },
+    {
+      "label": "re-register sentiment-01",
+      "messageType": "AGENT_REGISTER",
+      "agentId": "sentiment-01",
+      "topicSequenceNumber": 407
+    },
+    {
+      "label": "claim sentiment-01",
+      "messageType": "AGENT_CLAIMED",
+      "agentId": "sentiment-01",
+      "topicSequenceNumber": 408
+    },
+    {
+      "label": "heartbeat sentiment-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "sentiment-01",
+      "topicSequenceNumber": 409
+    },
+    {
+      "label": "manifest sentiment-01",
+      "messageType": "AGENT_MANIFEST",
+      "agentId": "sentiment-01",
+      "topicSequenceNumber": 410
+    },
+    {
+      "label": "short lease liquidity-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "liquidity-01",
+      "topicSequenceNumber": 411
+    },
+    {
+      "label": "heartbeat liquidity-01",
+      "messageType": "AGENT_HEARTBEAT",
+      "agentId": "liquidity-01",
+      "topicSequenceNumber": 412
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "1 healthy",
+      "at": "2026-12-05T08:03:06.569Z",
+      "registryEvents": 404,
+      "workers": [
+        {
+          "agentId": "wallet-analyst-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "sentiment-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "liquidity-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "risk-scorer-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "report-publisher-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        }
+      ],
+      "plan": {
+        "ok": true,
+        "agents": [
+          "wallet-analyst-01",
+          "sentiment-01",
+          "liquidity-01",
+          "risk-scorer-01",
+          "report-publisher-01"
+        ]
+      }
+    },
+    {
+      "label": "2 sentiment-01 revoked",
+      "at": "2026-12-05T08:03:13.057Z",
+      "registryEvents": 405,
+      "workers": [
+        {
+          "agentId": "wallet-analyst-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "sentiment-01",
+          "status": "REVOKED",
+          "eligible": false,
+          "heartbeatAgeSec": 0,
+          "reasons": [
+            "revoked: lifecycle-demo-revocation"
+          ]
+        },
+        {
+          "agentId": "liquidity-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "risk-scorer-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "report-publisher-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        }
+      ],
+      "plan": {
+        "ok": false,
+        "result": "PIPELINE_FAILED",
+        "reason": "No valid pipeline found within budget and type constraints"
+      }
+    },
+    {
+      "label": "3 heartbeat after revocation is ignored",
+      "at": "2026-12-05T08:03:19.407Z",
+      "registryEvents": 406,
+      "workers": [
+        {
+          "agentId": "wallet-analyst-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "sentiment-01",
+          "status": "REVOKED",
+          "eligible": false,
+          "heartbeatAgeSec": 0,
+          "reasons": [
+            "revoked: lifecycle-demo-revocation"
+          ]
+        },
+        {
+          "agentId": "liquidity-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "risk-scorer-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "report-publisher-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        }
+      ],
+      "plan": {
+        "ok": false,
+        "result": "PIPELINE_FAILED",
+        "reason": "No valid pipeline found within budget and type constraints"
+      }
+    },
+    {
+      "label": "4 sentiment-01 reactivated",
+      "at": "2026-12-05T08:03:30.732Z",
+      "registryEvents": 410,
+      "workers": [
+        {
+          "agentId": "wallet-analyst-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 9,
+          "reasons": []
+        },
+        {
+          "agentId": "sentiment-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "liquidity-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 6,
+          "reasons": []
+        },
+        {
+          "agentId": "risk-scorer-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 5,
+          "reasons": []
+        },
+        {
+          "agentId": "report-publisher-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 3,
+          "reasons": []
+        }
+      ],
+      "plan": {
+        "ok": true,
+        "agents": [
+          "wallet-analyst-01",
+          "sentiment-01",
+          "liquidity-01",
+          "risk-scorer-01",
+          "report-publisher-01"
+        ]
+      }
+    },
+    {
+      "label": "5a liquidity-01 lease just issued (20s)",
+      "at": "2026-12-05T08:03:37.993Z",
+      "registryEvents": 411,
+      "workers": [
+        {
+          "agentId": "wallet-analyst-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 16,
+          "reasons": []
+        },
+        {
+          "agentId": "sentiment-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "liquidity-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "risk-scorer-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 12,
+          "reasons": []
+        },
+        {
+          "agentId": "report-publisher-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 10,
+          "reasons": []
+        }
+      ],
+      "plan": {
+        "ok": true,
+        "agents": [
+          "wallet-analyst-01",
+          "sentiment-01",
+          "liquidity-01",
+          "risk-scorer-01",
+          "report-publisher-01"
+        ]
+      }
+    },
+    {
+      "label": "5b liquidity-01 lease expired",
+      "at": "2026-12-05T08:04:10.452Z",
+      "registryEvents": 411,
+      "workers": [
+        {
+          "agentId": "wallet-analyst-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 48,
+          "reasons": []
+        },
+        {
+          "agentId": "sentiment-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 21,
+          "reasons": []
+        },
+        {
+          "agentId": "liquidity-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 12,
+          "reasons": []
+        },
+        {
+          "agentId": "risk-scorer-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 45,
+          "reasons": []
+        },
+        {
+          "agentId": "report-publisher-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 43,
+          "reasons": []
+        }
+      ],
+      "plan": {
+        "ok": true,
+        "agents": [
+          "wallet-analyst-01",
+          "sentiment-01",
+          "liquidity-01",
+          "risk-scorer-01",
+          "report-publisher-01"
+        ]
+      }
+    },
+    {
+      "label": "6 liquidity-01 recovered",
+      "at": "2026-12-05T08:04:17.619Z",
+      "registryEvents": 412,
+      "workers": [
+        {
+          "agentId": "wallet-analyst-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 55,
+          "reasons": []
+        },
+        {
+          "agentId": "sentiment-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 28,
+          "reasons": []
+        },
+        {
+          "agentId": "liquidity-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 0,
+          "reasons": []
+        },
+        {
+          "agentId": "risk-scorer-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 52,
+          "reasons": []
+        },
+        {
+          "agentId": "report-publisher-01",
+          "status": "ACTIVE",
+          "eligible": true,
+          "heartbeatAgeSec": 50,
+          "reasons": []
+        }
+      ],
+      "plan": {
+        "ok": true,
+        "agents": [
+          "wallet-analyst-01",
+          "sentiment-01",
+          "liquidity-01",
+          "risk-scorer-01",
+          "report-publisher-01"
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-12-05T08:04:17.620Z",
+  "artifact": "artifacts\\runs\\lifecycle-demo-2026-12-05T08-02-54-582Z\\lifecycle-demo.json"
+}

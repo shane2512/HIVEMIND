@@ -1,6 +1,7 @@
 require('dotenv').config();
 const crypto = require('crypto');
-const { findTaskBundleByTaskId, readPipelineAttestations } = require('./phase4-utils');
+const { findTaskBundleByTaskId, findBlueprintByPipelineId, readPipelineAttestations } = require('./phase4-utils');
+const { summariesByRole, summariesByLegacyAgentId } = require('./role-map');
 const { askLocalText } = require('../utils/llm');
 
 function buildSummary(risk, wallet, sentiment, liquidity) {
@@ -50,18 +51,14 @@ async function buildSummaryWithLlm(risk, wallet, sentiment, liquidity, trigger) 
 
 async function composeReport(pipelineId, taskId) {
   const attestations = await readPipelineAttestations(pipelineId, 400);
-  const byAgent = new Map();
-  for (const att of attestations) {
-    const payload = att.message.payload || {};
-    if (payload.agentId && payload.outputSummary) {
-      byAgent.set(payload.agentId, payload.outputSummary);
-    }
-  }
+  const blueprint = await findBlueprintByPipelineId(pipelineId);
+  const roles = blueprint ? summariesByRole(blueprint.stages, attestations) : summariesByLegacyAgentId(attestations);
+  const pick = (role) => (roles.has(role) ? roles.get(role).summary : undefined);
 
-  const risk = byAgent.get('risk-scorer-01');
-  const wallet = byAgent.get('wallet-analyst-01') || {};
-  const sentiment = byAgent.get('sentiment-01') || {};
-  const liquidity = byAgent.get('liquidity-01') || {};
+  const risk = pick('RiskScore');
+  const wallet = pick('WalletHistory') || {};
+  const sentiment = pick('SentimentScore') || {};
+  const liquidity = pick('LiquidityReport') || {};
   if (!risk) {
     throw new Error(`Missing risk scorer output for pipeline ${pipelineId}`);
   }

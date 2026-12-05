@@ -174,16 +174,21 @@ async function publish(topicId, message) {
   }
 
   const client = getClient();
-  const tx = await new TopicMessageSubmitTransaction()
-    .setTopicId(topicId)
-    .setMessage(text)
-    .execute(client);
+  try {
+    const tx = await new TopicMessageSubmitTransaction()
+      .setTopicId(topicId)
+      .setMessage(text)
+      .execute(client);
 
-  const receipt = await tx.getReceipt(client);
-  return {
-    txId: tx.transactionId.toString(),
-    seq: Number(receipt.topicSequenceNumber || 0)
-  };
+    const receipt = await tx.getReceipt(client);
+    return {
+      txId: tx.transactionId.toString(),
+      seq: Number(receipt.topicSequenceNumber || 0)
+    };
+  } finally {
+    // An open Hedera client keeps the process alive after the command is done.
+    client.close();
+  }
 }
 
 async function fetchJson(url) {
@@ -637,11 +642,13 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch((err) => {
-    console.error(err.message);
-    usage();
-    process.exit(1);
-  });
+  main()
+    .then(() => process.exit(process.exitCode || 0))
+    .catch((err) => {
+      console.error(err.message);
+      usage();
+      process.exit(1);
+    });
 }
 
 module.exports = {

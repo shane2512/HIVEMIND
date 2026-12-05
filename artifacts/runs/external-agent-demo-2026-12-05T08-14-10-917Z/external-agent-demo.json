@@ -1,0 +1,100 @@
+{
+  "startedAt": "2026-12-05T08:14:10.916Z",
+  "admin": "0.0.8065270",
+  "agentWallet": "0.0.11742224",
+  "registryTopic": "0.0.11730408",
+  "steps": [
+    {
+      "label": "doctor (agent wallet)",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration doctor",
+      "exitCode": null,
+      "stdout": "{\n  \"ok\": true,\n  \"checks\": [\n    {\n      \"check\": \"env:HEDERA_OPERATOR_ID\",\n      \"ok\": true,\n      \"detail\": \"set\"\n    },\n    {\n      \"check\": \"env:HEDERA_OPERATOR_KEY\",\n      \"ok\": true,\n      \"detail\": \"set\"\n    },\n    {\n      \"check\": \"env:HCS_REGISTRY_TOPIC\",\n      \"ok\": true,\n      \"detail\": \"set\"\n    },\n    {\n      \"check\": \"hedera-client-init\",\n      \"ok\": true,\n      \"detail\": \"\"\n    },\n    {\n      \"check\": \"mirror-reachable\",\n      \"ok\": true,\n      \"detail\": \"https://testnet.mirrornode.hedera.com\"\n    },\n    {\n      \"check\": \"registry-topic-exists\",\n      \"ok\": true,\n      \"detail\": \"0.0.11730408\"\n    },\n    {\n      \"check\": \"operator-account-exists\",\n      \"ok\": true,\n      \"detail\": \"0.0.11742224\"\n    },\n    {\n      \"check\": \"registry-admin-configured\",\n      \"ok\": true,\n      \"detail\": \"0.0.8065270\"\n    }\n  ]\n}",
+      "stderr": ""
+    },
+    {
+      "label": "status before registration",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration status --agent-id ext-liquidity-02",
+      "exitCode": 2,
+      "stdout": "{\n  \"agentId\": \"ext-liquidity-02\",\n  \"status\": \"PENDING_CLAIM\",\n  \"eligible\": false,\n  \"reasons\": [\n    \"awaiting claim by registry admin\"\n  ],\n  \"lastHeartbeatSequence\": null,\n  \"heartbeatAgeSec\": null,\n  \"rejectedEvents\": [],\n  \"payerChecked\": true\n}",
+      "stderr": ""
+    },
+    {
+      "label": "register (agent wallet)",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration register --agent-id ext-liquidity-02 --wallet-id 0.0.11742224 --token-id 0.0.11730433 --input-type TokenId --output-type LiquidityReport --price-per-task 0.001 --owner-id owner-external-demo --description External liquidity analyst (demo)",
+      "exitCode": null,
+      "stdout": "[Published] AGENT_REGISTER seq=440 tx=0.0.11742224@1796458688.685916543",
+      "stderr": ""
+    },
+    {
+      "label": "status after register: waiting for claim",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration status --agent-id ext-liquidity-02",
+      "exitCode": 2,
+      "stdout": "{\n  \"agentId\": \"ext-liquidity-02\",\n  \"status\": \"AWAITING_HEARTBEAT\",\n  \"eligible\": false,\n  \"reasons\": [\n    \"no heartbeat received\"\n  ],\n  \"lastHeartbeatSequence\": null,\n  \"heartbeatAgeSec\": null,\n  \"rejectedEvents\": [],\n  \"payerChecked\": true\n}",
+      "stderr": ""
+    },
+    {
+      "label": "claim (registry admin)",
+      "runAs": "0.0.8065270",
+      "command": "hivemindregistration claim --agent-id ext-liquidity-02 --wallet-id 0.0.11742224 --owner-id owner-external-demo",
+      "exitCode": null,
+      "stdout": "[Published] AGENT_CLAIMED seq=442 tx=0.0.8065270@1796458946.490899439",
+      "stderr": ""
+    },
+    {
+      "label": "heartbeat (agent wallet)",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration heartbeat --agent-id ext-liquidity-02 --wallet-id 0.0.11742224 --ttl-sec 600",
+      "exitCode": null,
+      "stdout": "[Published] AGENT_HEARTBEAT seq=444 tx=0.0.11742224@1796459196.353601083",
+      "stderr": ""
+    },
+    {
+      "label": "manifest (agent wallet)",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration manifest --agent-id ext-liquidity-02 --wallet-id 0.0.11742224 --token-id 0.0.11730433 --input-type TokenId --output-type LiquidityReport --price-per-task 0.001 --owner-id owner-external-demo --description External liquidity analyst (demo)",
+      "exitCode": null,
+      "stdout": "[Published] AGENT_MANIFEST seq=446 tx=0.0.11742224@1796459438.719772658",
+      "stderr": ""
+    },
+    {
+      "label": "status: expected ACTIVE",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration status --agent-id ext-liquidity-02",
+      "exitCode": 0,
+      "stdout": "{\n  \"agentId\": \"ext-liquidity-02\",\n  \"status\": \"ACTIVE\",\n  \"eligible\": true,\n  \"reasons\": [],\n  \"lastHeartbeatSequence\": 444,\n  \"heartbeatAgeSec\": 474,\n  \"rejectedEvents\": [],\n  \"payerChecked\": true\n}",
+      "stderr": ""
+    },
+    {
+      "label": "rogue: register",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration register --agent-id ext-rogue-01 --wallet-id 0.0.11742224 --token-id 0.0.11730433 --input-type TokenId --output-type LiquidityReport --price-per-task 0.0001 --owner-id owner-rogue",
+      "exitCode": null,
+      "stdout": "[Published] AGENT_REGISTER seq=448 tx=0.0.11742224@1796459702.097053394",
+      "stderr": ""
+    },
+    {
+      "label": "rogue: self-claim (non-admin payer)",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration claim --agent-id ext-rogue-01 --wallet-id 0.0.11742224 --owner-id owner-rogue",
+      "exitCode": null,
+      "stdout": "[Published] AGENT_CLAIMED seq=450 tx=0.0.11742224@1796459938.990821831",
+      "stderr": ""
+    },
+    {
+      "label": "rogue: status, expected PENDING_CLAIM (exit 2)",
+      "runAs": "0.0.11742224",
+      "command": "hivemindregistration status --agent-id ext-rogue-01",
+      "exitCode": 2,
+      "stdout": "{\n  \"agentId\": \"ext-rogue-01\",\n  \"status\": \"PENDING_CLAIM\",\n  \"eligible\": false,\n  \"reasons\": [\n    \"awaiting claim by registry admin\"\n  ],\n  \"lastHeartbeatSequence\": null,\n  \"heartbeatAgeSec\": null,\n  \"rejectedEvents\": [\n    {\n      \"sequenceNumber\": 449,\n      \"messageType\": \"AGENT_CLAIMED\",\n      \"reason\": \"claim payer is not a registry admin\"\n    },\n    {\n      \"sequenceNumber\": 450,\n      \"messageType\": \"AGENT_CLAIMED\",\n      \"reason\": \"claim payer is not a registry admin\"\n    }\n  ],\n  \"payerChecked\": true\n}",
+      "stderr": ""
+    }
+  ],
+  "result": {
+    "externalAgentActive": true
+  },
+  "finishedAt": "2026-12-05T08:43:28.244Z"
+}

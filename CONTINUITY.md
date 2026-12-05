@@ -211,6 +211,32 @@ Lifecycle: 24 bootstrap events (registry seq 1 to 24) plus agent heartbeats are 
 printed `VERIFIED: 61 checks passed` (bundle hash `sha256:eea9e204c86de3685c3b214ef1e109a6c5d40a61d4638f174fd939ca6d971b7d`). The same command on a copy with the risk score edited from 38 to 1 printed
 `NOT VERIFIED: 2 of 61 checks failed` (`bundleHash` and `report:riskScore`, "38 vs attested 1"), exit code 1.
 
+**Live lifecycle demo (2026-12-05, no agents running, `node scripts/lifecycle-demo.js`, artifact `artifacts/runs/lifecycle-demo-2026-12-05T08-02-54-582Z/lifecycle-demo.json`).**
+Each step publishes real registry events, re-reads the registry from the Mirror Node, derives states with the production reducer and asks the production planner for a pipeline:
+
+| Step | Registry event | Effective state | Planner |
+|---|---|---|---|
+| 1 | heartbeats for the 5 workers | all `ACTIVE` | plan OK |
+| 2 | `AGENT_REVOKED` for `sentiment-01` (seq 405) | `sentiment-01` `REVOKED` | **PIPELINE_FAILED**: no valid pipeline |
+| 3 | heartbeat for the revoked agent (seq 406) | still `REVOKED` (ignored) | PIPELINE_FAILED |
+| 4 | re-register, admin claim, heartbeat, manifest (seq 407 to 410) | `ACTIVE` | plan OK |
+
+Step 5 (stale lease) did **not** show staleness in this first run: `liquidity-01` still read `ACTIVE` 30 seconds after a 20 second lease. The reducer was right and the demo was wrong. Leases are measured from the heartbeat's **consensus** time,
+and testnet consensus trailed the sender's clock by about 30 seconds in this session (a message with transaction valid start `…305` reached consensus at `…337`), so the lease had not expired yet.
+The demo was changed to wait until consensus time plus the lease. **Rerun (artifact `artifacts/runs/lifecycle-demo-2026-12-05T08-10-12-249Z/lifecycle-demo.json`):**
+
+| Step | Registry event | Effective state | Planner |
+|---|---|---|---|
+| 1 | heartbeats, 5 workers (seq 413 to 417) | all `ACTIVE` | plan OK |
+| 2 | `AGENT_REVOKED` `sentiment-01` (seq 418) | `REVOKED` | **FAILED**: no valid pipeline |
+| 3 | heartbeat after revoke (seq 419) | still `REVOKED` | FAILED |
+| 4 | re-register, claim, heartbeat, manifest (seq 420 to 423) | `ACTIVE` | plan OK |
+| 5a | 20 s heartbeat for `liquidity-01` (seq 424), lease ends 08:11:40 by consensus time | `ACTIVE` | plan OK |
+| 5b | after the lease (waited 46 s) | `liquidity-01` **`STALE`** | **FAILED**: no valid pipeline |
+| 6 | normal heartbeat (seq 425) | `ACTIVE` | plan OK |
+
+So on a real network: a revoked agent and a stale agent are each excluded from planning, a heartbeat does not undo a revocation, and a stale agent recovers with a heartbeat. This also means a short heartbeat TTL is fragile on a congested network: use `HEARTBEAT_TTL_SEC` well above the worst observed consensus lag (default 360 s).
+
 Still missing: reputation NFT mint on testnet (needs 10 settled pipelines of the same template), a deployed dashboard URL, the demo video, a lifecycle-exclusion demo on testnet (stale and revoked agents), an external agent onboarded on testnet.
 
 ## 13. Why the work is substantive

@@ -92,6 +92,20 @@ async function findTaskBundleByTaskId(taskId, limit = 1500) {
   );
 }
 
+// The most recent PIPELINE_BLUEPRINT for a pipeline id, or null. Used to resolve which agent filled which role.
+async function findBlueprintByPipelineId(pipelineId, limit = 100) {
+  const taskTopic = process.env.HCS_TASK_TOPIC;
+  const messages = await readTopicMessages(taskTopic, { limit });
+  const found = messages.find(
+    (m) =>
+      m.message &&
+      m.message.messageType === 'PIPELINE_BLUEPRINT' &&
+      m.message.payload &&
+      m.message.payload.pipelineId === pipelineId
+  );
+  return found ? found.message.payload : null;
+}
+
 async function readPipelineAttestations(pipelineId, limit = 400) {
   const topic = process.env.HCS_ATTESTATION_TOPIC;
   const messages = await readTopicMessages(topic, { limit });
@@ -149,6 +163,7 @@ module.exports = {
   toSequence,
   getLatestTopicSequence,
   findTaskBundleByTaskId,
+  findBlueprintByPipelineId,
   readPipelineAttestations,
   publishTaskAttestation
 };
