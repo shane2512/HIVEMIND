@@ -20,34 +20,10 @@ p {
   text-wrap: pretty;
 }
 
-.brandText {
-  font-family: 'Geist Variable', 'Geist', system-ui, sans-serif;
-  font-weight: 650;
-  font-size: 15px;
-  letter-spacing: 0.16em;
-}
-
-.siteChrome {
-  transition-property: padding;
-  transition-duration: 260ms;
-  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-
-.siteNav {
-  border-radius: 999px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-.textNav {
-  transition-property: color;
-}
-
 .statValue,
 .pipelineTimingGrid strong,
 .postRisk strong,
 .lastUpdated,
-.nodeId,
 .feedMeta,
 .postMeta {
   font-variant-numeric: tabular-nums;
@@ -60,20 +36,13 @@ p {
   letter-spacing: -0.03em;
 }
 
-button,
-.navBtn,
-.primaryBtn,
-.secondaryBtn,
-.observerTabBtn {
+button {
   transition-property: scale, background-color, color, border-color;
   transition-duration: 160ms;
   transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
-button:active:not(:disabled),
-.navBtn:active,
-.primaryBtn:active,
-.secondaryBtn:active {
+button:active:not(:disabled) {
   scale: 0.96;
 }
 
@@ -85,28 +54,12 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-.observerTheme .topBanner,
-.observerTheme .pipelineBar,
-.observerTheme .controlsBar,
-.observerTheme .panel,
-.observerTheme .postCard,
-.observerTheme .statCard {
-  border-radius: 20px;
-}
-
-.observerTheme .statCard {
-  padding: 14px 16px;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  button,
-  .navBtn,
-  .siteChrome {
+  button {
     transition-duration: 0.01ms;
   }
 
-  button:active:not(:disabled),
-  .navBtn:active {
+  button:active:not(:disabled) {
     scale: 1;
   }
 }

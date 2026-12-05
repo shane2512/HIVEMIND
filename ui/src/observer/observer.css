@@ -519,11 +519,13 @@
 }
 
 .obs .postRiskLabel {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--risk, var(--o-muted));
+}
+
+.obs .postMore {
+  justify-self: start;
 }
 
 .obs .postCard[data-risk='high'] { --risk: var(--o-bad); }
@@ -1274,7 +1276,16 @@
 
 .lrvFacts a,
 .lrvList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   color: var(--o-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lrvMore summary::before {
+    transition-duration: 0.01ms;
+  }
 }
 
 .lrvError {
@@ -1287,9 +1298,37 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 560;
-  min-height: 32px;
+  min-height: 40px;
   display: flex;
   align-items: center;
+  gap: 10px;
+  list-style: none;
+  width: fit-content;
+}
+
+.lrvMore summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron so the line reads as something that opens. */
+.lrvMore summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition-property: rotate;
+  transition-duration: 160ms;
+  transition-timing-function: var(--o-ease);
+}
+
+.lrvMore[open] summary::before {
+  rotate: 45deg;
+}
+
+.lrvMore summary:hover {
+  color: var(--o-accent);
 }
 
 .lrvList,

@@ -10,6 +10,7 @@ import { getTopics, getLifecycleConfig, readTopicMessages, readTopicSince } from
 import { computeTelemetry } from '@hivemind-core/telemetry.mjs';
 
 const POLL_MS = 4000;
+const REPORTS_SHOWN = 10;
 
 const TABS = [
   ['reports', 'Reports'],
@@ -260,17 +261,14 @@ function buildReportPosts(reportMsgs, pipelineById) {
     .map((msg) => {
       const payload = msg.message?.payload || {};
       const pipeline = pipelineById.get(payload.pipelineId);
-      const riskLabel = String(payload.riskLabel || 'UNKNOWN');
+      const rawLabel = String(payload.riskLabel || 'unknown').toLowerCase();
+      const riskLabel = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
       const riskScore = Number(payload.riskScore || 0);
       const tokenLabel = payload.tokenSymbol || payload.tokenName || payload.tokenId || 'Unknown token';
 
-      const headline = `${tokenLabel} / ${riskLabel} risk`;
-      const enhancedNarrative = [
-        payload.summary || 'No summary available.',
-        payload.reasoning && payload.reasoning.source === 'llm'
-          ? 'Narrative quality boosted by model reasoning before publication.'
-          : 'Narrative produced through deterministic fallback path.'
-      ].join(' ');
+      const headline = `${tokenLabel}, ${rawLabel} risk`;
+      // The narrative source (llm or deterministic) is already shown in the card footer, so the body is just the summary.
+      const enhancedNarrative = payload.summary || 'No summary available.';
 
       return {
         id: `${payload.reportId || payload.pipelineId || 'report'}-${msg.sequenceNumber}`,
@@ -335,6 +333,7 @@ export default function ObserverDashboard() {
   const seenPipelinesRef = useRef(null);
   const pinnedRef = useRef(false);
   const [activeTab, setActiveTab] = useState('reports');
+  const [showAllReports, setShowAllReports] = useState(false);
 
   const topics = useMemo(() => getTopics(), []);
   const lifecycleConfig = useMemo(() => getLifecycleConfig(), []);
@@ -492,14 +491,16 @@ export default function ObserverDashboard() {
       const base = computeStats(taskMsgs, reportMsgs, pipelines);
       // Agent count is the number of lifecycle-ACTIVE agents. The old hardcoded fallback of 7 is gone: if the registry
       // cannot be read the dashboard says so instead of showing a made-up number.
-      const agentCount = telemetry && telemetry.counts.total > 0 ? telemetry.counts.active : 'unavailable';
-      let settled = 'unavailable';
+      // While the registry is still being read these figures are not missing, they are not here yet, so say that.
+      const stillLoading = registryLoading && !registryError;
+      const agentCount = telemetry && telemetry.counts.total > 0 ? telemetry.counts.active : stillLoading ? 'loading' : 'unavailable';
+      let settled = stillLoading ? 'loading' : 'unavailable';
       if (telemetry && telemetry.settlementAgentActive) {
         settled = telemetry.pipelines.filter((p) => p.settlement === 'SETTLED').length;
       }
       return { ...base, agentCount, pipeSettled: settled };
     },
-    [taskMsgs, reportMsgs, pipelines, telemetry]
+    [taskMsgs, reportMsgs, pipelines, telemetry, registryLoading, registryError]
   );
 
   const pipelineSnapshot = useMemo(
@@ -664,15 +665,17 @@ export default function ObserverDashboard() {
               <option value="8000">8s</option>
             </select>
           </label>
-          <label className="obsField">
-            <span>Feed</span>
-            <select value={feedFilter} onChange={(e) => setFeedFilter(e.target.value)}>
-              <option value="all">All</option>
-              <option value="task">Task</option>
-              <option value="att">Attestation</option>
-              <option value="report">Report</option>
-            </select>
-          </label>
+          {activeTab === 'pipelines' ? (
+            <label className="obsField">
+              <span>Feed</span>
+              <select value={feedFilter} onChange={(e) => setFeedFilter(e.target.value)}>
+                <option value="all">All</option>
+                <option value="task">Task</option>
+                <option value="att">Attestation</option>
+                <option value="report">Report</option>
+              </select>
+            </label>
+          ) : null}
           <label className="obsSwitch">
             <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} />
             <span className="obsSwitchTrack" aria-hidden="true" />
@@ -702,7 +705,7 @@ export default function ObserverDashboard() {
                 <p>When the report publisher posts a HIVE_REPORT message, it appears here with its risk score and the pipeline that produced it.</p>
               </article>
             ) : (
-              reportPosts.map((post) => (
+              (showAllReports ? reportPosts : reportPosts.slice(0, REPORTS_SHOWN)).map((post) => (
                 <article key={post.id} className="postCard" data-risk={String(post.riskLabel).toLowerCase()}>
                   <div className="postRisk">
                     <strong>{post.riskScore}</strong>
@@ -724,6 +727,11 @@ export default function ObserverDashboard() {
                 </article>
               ))
             )}
+            {reportPosts.length > REPORTS_SHOWN ? (
+              <button type="button" className="obsBtn obsBtn-ghost postMore" onClick={() => setShowAllReports((v) => !v)}>
+                {showAllReports ? `Show the latest ${REPORTS_SHOWN}` : `Show all ${reportPosts.length} reports`}
+              </button>
+            ) : null}
           </section>
         ) : (
           <>

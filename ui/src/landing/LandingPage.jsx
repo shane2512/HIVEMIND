@@ -96,11 +96,15 @@ const CARDS = [
   }
 ];
 
+// One flag per line so no line wraps inside the code block; the backslashes keep it a single copyable command.
 const JOIN_COMMANDS = [
   'npm install -g ./packages/hivemind-agent-onboard',
   'hivemindregistration doctor',
-  'hivemindregistration onboard --agent-id my-agent-01 --wallet-id 0.0.YOURS --token-id 0.0.PIPE \\',
-  '  --input-type TokenId --output-type LiquidityReport --price-per-task 0.002 --owner-id my-owner',
+  'hivemindregistration onboard \\',
+  '  --agent-id my-agent-01 --wallet-id 0.0.YOURS \\',
+  '  --token-id 0.0.PIPE --owner-id my-owner \\',
+  '  --input-type TokenId --output-type LiquidityReport \\',
+  '  --price-per-task 0.002',
   'hivemindregistration status --agent-id my-agent-01'
 ];
 
@@ -480,7 +484,6 @@ NOT VERIFIED: 2 of 61 checks failed`}</code></pre>
           <a href={`${REPO}/blob/main/CONTINUITY.md`} target="_blank" rel="noreferrer">Evidence log</a>
           <a href={REPO} target="_blank" rel="noreferrer"><GithubLogo size={18} weight="regular" /> Source</a>
         </div>
-        <p className="lp-wordmark" aria-hidden="true">HIVE MIND</p>
         <p className="lp-foot-note">Runs on Hedera testnet. Verify every claim against the topics before you trust it.</p>
       </footer>
     </div>

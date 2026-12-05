@@ -73,8 +73,6 @@ function CountryBorders({ radius }) {
 }
 
 function Node({ position }) {
-  const meshRef = useRef(null);
-
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
@@ -106,16 +104,9 @@ function Node({ position }) {
     return q;
   }, [position]);
 
-  useFrame((state) => {
-    if (meshRef.current) {
-      const pulse = 1 + Math.sin(state.clock.getElapsedTime() * 2) * 0.05;
-      meshRef.current.scale.set(pulse, pulse, pulse);
-    }
-  });
-
   return (
     <group position={position} quaternion={quaternion}>
-      <mesh ref={meshRef} position={[0, 0, 0.02]}>
+      <mesh position={[0, 0, 0.02]}>
         <planeGeometry args={[0.28, 0.28]} />
         <meshBasicMaterial map={texture} transparent opacity={0.8} depthWrite={false} />
       </mesh>
@@ -265,7 +256,7 @@ function Globe() {
 export default function HederaGlobe({ sphereRef, className = 'heroSphere', frameloop = 'always' }) {
   return (
     <div className={className} aria-hidden="true" ref={sphereRef}>
-      <Canvas frameloop={frameloop} camera={{ position: [0, 0, 6], fov: 45 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }}>
+      <Canvas frameloop={frameloop} camera={{ position: [0, 0, 7.2], fov: 45 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={1.2} />
         <Globe />
         <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />

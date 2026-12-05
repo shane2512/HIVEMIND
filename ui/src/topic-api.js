@@ -163,35 +163,56 @@ export async function readTopicMessages(topicId, limit = 60) {
 // Reads messages with sequenceNumber > afterSequence in ascending order, following Mirror Node pagination.
 // Used for the registry, where heartbeats would push registrations out of a fixed "latest N" window.
 // Bounded by maxMessages. Returns ascending decoded messages.
+async function fetchMirrorJson(url, retries = 2) {
+  for (let attempt = 0; ; attempt += 1) {
+    const res = await fetch(url);
+    if (res.ok) return res.json();
+    const retryable = res.status === 429 || res.status >= 500;
+    if (!retryable || attempt >= retries) throw new Error(`Mirror request failed ${res.status}`);
+    await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+  }
+}
+
+// The registry holds every heartbeat since launch, so reading it one page after another took tens of seconds on a cold
+// load. The sequence range is split into windows of 100 messages that are fetched in parallel, then decoded together
+// (so a chunked message that spans two windows is still reassembled). Returns ascending decoded messages.
 export async function readTopicSince(topicId, afterSequence = 0, maxMessages = 5000) {
   if (!topicId) {
     return [];
   }
   const base = getMirrorBase();
-  const params = new URLSearchParams();
-  params.set('limit', '100');
-  params.set('order', 'asc');
-  // The Mirror Node rejects `sequencenumber=gt:0` with HTTP 400, so omit the filter for the first read.
-  if (afterSequence > 0) {
-    params.append('sequencenumber', `gt:${afterSequence}`);
+  const head = await fetchMirrorJson(`${base}/api/v1/topics/${topicId}/messages?limit=1&order=desc`);
+  const latest = Number(head.messages && head.messages[0] ? head.messages[0].sequence_number : 0);
+  if (latest <= afterSequence) {
+    return [];
   }
 
-  let url = `${base}/api/v1/topics/${topicId}/messages?${params.toString()}`;
-  const raw = [];
-  let pages = 0;
-  const maxPages = Math.ceil(maxMessages / 100) + 1;
-  while (url && raw.length < maxMessages && pages < maxPages) {
-    const res = await fetch(url);
-    if (!res.ok) {
-      throw new Error(`Mirror request failed ${res.status}`);
-    }
-    const data = await res.json();
-    raw.push(...(data.messages || []));
-    pages += 1;
-    const next = data.links && data.links.next;
-    // `next` is an absolute path (/api/v1/...); in dev it must go through the /mirror proxy.
-    url = next ? `${base}${next}` : null;
+  const WINDOW = 100;
+  const CONCURRENCY = 6;
+  const start = Math.max(afterSequence, latest - maxMessages);
+  const windows = [];
+  for (let from = start; from < latest; from += WINDOW) {
+    windows.push([from, Math.min(from + WINDOW, latest)]);
   }
+
+  const raw = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < windows.length) {
+      const [from, to] = windows[next];
+      next += 1;
+      const params = new URLSearchParams();
+      params.set('limit', String(WINDOW));
+      params.set('order', 'asc');
+      // The Mirror Node rejects `sequencenumber=gt:0` with HTTP 400, so omit the lower bound for the first window.
+      if (from > 0) params.append('sequencenumber', `gt:${from}`);
+      params.append('sequencenumber', `lte:${to}`);
+      const data = await fetchMirrorJson(`${base}/api/v1/topics/${topicId}/messages?${params.toString()}`);
+      raw.push(...(data.messages || []));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, windows.length) }, worker));
+
   const decoded = decodeRawMirrorMessages(raw);
   decoded.sort((a, b) => Number(a.sequenceNumber || 0) - Number(b.sequenceNumber || 0));
   return decoded;
