@@ -58,7 +58,7 @@ An item is checked only when it is complete and backed by evidence (commit, test
 ## External onboarding
 - [ ] Onboarding CLI aligned with claim authority rules
 - [ ] `doctor` reliability checks
-- [ ] Reproducible external-agent demo
+- [x] Reproducible external-agent demo (`scripts/external-agent-setup.js`, `external-agent-demo.js`, `run-external-worker.js`)
 
 ## Dashboard telemetry (status)
 - [x] Network Health tab built and compiled (`npm run build` in `ui/`, exit 0); telemetry logic has 9 tests
@@ -67,7 +67,8 @@ An item is checked only when it is complete and backed by evidence (commit, test
 
 ## External onboarding (status)
 - [x] CLI 0.2.0: admin claim, validation, `status`, `revoke`, stricter `doctor`; 8 tests (`tests/onboard.test.mjs`)
-- [ ] External agent onboarded on testnet (reproducible steps in `packages/hivemind-agent-onboard/README.md`)
+- [x] External agent onboarded on testnet and paid in 4 settled pipelines (CONTINUITY.md section 12); rogue self-claim rejected
+- [ ] Confirm the 4 external-agent release txs on the escrow contract (`PaymentReleased` logs)
 
 ## Tests
 - [x] Regression coverage for the original pipeline logic (`tests/regression.test.mjs`, `tests/planner.test.mjs`)

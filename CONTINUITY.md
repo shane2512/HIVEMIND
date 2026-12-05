@@ -237,7 +237,23 @@ The demo was changed to wait until consensus time plus the lease. **Rerun (artif
 
 So on a real network: a revoked agent and a stale agent are each excluded from planning, a heartbeat does not undo a revocation, and a stale agent recovers with a heartbeat. This also means a short heartbeat TTL is fragile on a congested network: use `HEARTBEAT_TTL_SEC` well above the worst observed consensus lag (default 360 s).
 
-Still missing: reputation NFT mint on testnet (needs 10 settled pipelines of the same template), a deployed dashboard URL, the demo video, a lifecycle-exclusion demo on testnet (stale and revoked agents), an external agent onboarded on testnet.
+**External agent in a live paid pipeline (2026-12-05, `scripts/run-external-worker.js` running `ext-liquidity-02`, account `0.0.11742224`).**
+The agent was onboarded with `scripts/external-agent-setup.js` and `scripts/external-agent-demo.js` (artifact `artifacts/runs/external-agent-demo-2026-12-05T08-13-18-022Z/external-agent-demo.json`: `ext-liquidity-02` ACTIVE, `ext-rogue-01` self-claim rejected with "claim payer is not a registry admin").
+With the agents and the external worker running, the planner chose `ext-liquidity-02` for the liquidity stage in every new blueprint (registry seq 508 shows it ACTIVE).
+Four pipelines then completed and were settled on the attestation topic `0.0.11730410` (`SETTLEMENT_RECORD` status `SETTLED`, seq 343 to 350). Each record carries a release for `ext-liquidity-02` bound to its attestation hash `sha256:b5672d64…aa6d`:
+
+| Pipeline | Bundle hash | `ext-liquidity-02` release tx |
+|---|---|---|
+| `pipeline-02a3447c-…` | `sha256:882175f5…787c` | `0x2aef4f53…a133` |
+| `pipeline-ef04847c-…` | `sha256:fea2f44b…876b` | `0x9885a6e5…c124` |
+| `pipeline-4d0eaa6e-…` | `sha256:376efc7b…a885` | `0xe6b3dfe4…bbdc` |
+| `pipeline-4f565ebf-…` | `sha256:b64b6296…52ef` | `0x621f2a88…524d` |
+
+`npm run evidence:verify` printed `VERIFIED: 61 checks passed` for all four bundles (the check list includes `agent:ext-liquidity-02:*`).
+I read the settlement records from the Mirror Node. I did not open each release tx on the escrow contract, so the `PaymentReleased` events and the recipient alias address for these four are not independently confirmed here (they were for `pipeline-f313df05-…`).
+**Operational mistake, again:** `kill-agents` found 20 processes, i.e. two full agent sets, so the task `task-13787b95-…` produced two blueprints (`4d0eaa6e`, `4f565ebf`). No pipeline got two settlement records, but two settlement agents sharing one operator account is the nonce-collision setup described above. Run one set.
+
+Still missing: reputation NFT mint on testnet (needs 10 settled pipelines of the same template), a deployed dashboard URL, the demo video.
 
 ## 13. Why the work is substantive
 
