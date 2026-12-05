@@ -1,21 +1,21 @@
 /*
   Observer: the working view of the same system as the landing page.
-  Graphite surfaces, Geist and Geist Mono, one cobalt accent. Pills for controls, 20px panels, 12px inner surfaces.
+  Silver surfaces, Geist and Geist Mono, one cobalt accent. Pills for controls, 20px panels, 12px inner surfaces.
   Status colors (settled, refunded, failed) are semantic and only appear on data, never on chrome.
   Native scrolling on purpose: this page has inner scroll areas and is read, not performed.
 */
 
 .obs {
-  --o-bg: #0d0f12;
-  --o-surface: #14171c;
-  --o-surface-2: #191d23;
-  --o-ink: #eceef1;
-  --o-muted: #9aa1ab;
-  --o-line: rgba(236, 238, 241, 0.12);
-  --o-accent: #86a2ff;
-  --o-good: #7fd6a4;
-  --o-warn: #e5b567;
-  --o-bad: #ff8a80;
+  --o-bg: #f2f3f4;
+  --o-surface: #fbfbfc;
+  --o-surface-2: #eef0f2;
+  --o-ink: #101216;
+  --o-muted: #565c66;
+  --o-line: rgba(16, 18, 22, 0.12);
+  --o-accent: #2748e8;
+  --o-good: #1c7d4f;
+  --o-warn: #9a6210;
+  --o-bad: #c0352b;
   --o-ease: cubic-bezier(0.2, 0, 0, 1);
 
   min-height: 100dvh;
@@ -23,22 +23,23 @@
   color: var(--o-ink);
 
   /* React Flow reads these. */
-  --flow-node-text: #eceef1;
-  --flow-grid-color: rgba(236, 238, 241, 0.09);
-  --flow-edge-color: rgba(154, 161, 171, 0.7);
-  --flow-node-done-bg: rgba(127, 214, 164, 0.1);
-  --flow-node-done-border: rgba(127, 214, 164, 0.55);
+  color-scheme: light;
+  --flow-node-text: #101216;
+  --flow-grid-color: rgba(16, 18, 22, 0.09);
+  --flow-edge-color: rgba(86, 92, 102, 0.7);
+  --flow-node-done-bg: rgba(28, 125, 79, 0.1);
+  --flow-node-done-border: rgba(28, 125, 79, 0.55);
   --flow-node-done-shadow: transparent;
-  --flow-node-active-bg: rgba(134, 162, 255, 0.14);
-  --flow-node-active-border: #86a2ff;
+  --flow-node-active-bg: rgba(39, 72, 232, 0.09);
+  --flow-node-active-border: #2748e8;
   --flow-node-active-shadow: transparent;
   --flow-node-active-glow: rgba(134, 162, 255, 0.0);
-  --flow-node-pending-bg: #191d23;
-  --flow-node-pending-border: rgba(236, 238, 241, 0.2);
+  --flow-node-pending-bg: #ffffff;
+  --flow-node-pending-border: rgba(16, 18, 22, 0.2);
 }
 
 .obs ::selection {
-  background: rgba(134, 162, 255, 0.35);
+  background: rgba(39, 72, 232, 0.22);
 }
 
 .obs :focus-visible {
@@ -133,7 +134,7 @@
 }
 
 .obsBtn-solid:hover {
-  background: #ffffff;
+  background: #232830;
 }
 
 .obsBtn-ghost {
@@ -143,7 +144,7 @@
 }
 
 .obsBtn-ghost:hover {
-  background: rgba(236, 238, 241, 0.07);
+  background: rgba(16, 18, 22, 0.07);
 }
 
 /* ---------- stats ---------- */
@@ -162,8 +163,13 @@
   box-shadow: none;
   padding: 0 24px;
   display: grid;
+  grid-template-rows: 3rem auto;
   gap: 10px;
   align-content: start;
+}
+
+.obs .statCard .statValue {
+  align-self: end;
 }
 
 .obs .statCard + .statCard {
@@ -256,7 +262,7 @@
 .rs-settled { --tick: var(--o-good); }
 .rs-refunded { --tick: var(--o-warn); }
 .rs-failed { --tick: var(--o-bad); }
-.rs-open { --tick: rgba(236, 238, 241, 0.28); }
+.rs-open { --tick: rgba(16, 18, 22, 0.28); }
 
 .runTicks {
   list-style: none;
@@ -410,7 +416,7 @@
   width: 38px;
   height: 22px;
   border-radius: 999px;
-  background: rgba(236, 238, 241, 0.16);
+  background: rgba(16, 18, 22, 0.16);
   transition: background-color 200ms var(--o-ease);
 }
 
@@ -427,11 +433,12 @@
 }
 
 .obsSwitch input:checked + .obsSwitchTrack {
-  background: #4a63c9;
+  background: #2748e8;
 }
 
 .obsSwitch input:checked + .obsSwitchTrack::after {
   translate: 16px 0;
+  background: #ffffff;
 }
 
 .obsSwitch input:focus-visible + .obsSwitchTrack {
@@ -450,9 +457,9 @@
   margin: 0;
   padding: 14px 18px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 138, 128, 0.4);
-  background: rgba(255, 138, 128, 0.08);
-  color: #ffd2cd;
+  border: 1px solid rgba(192, 53, 43, 0.4);
+  background: rgba(192, 53, 43, 0.07);
+  color: #8f1f17;
   font-size: 14px;
 }
 
@@ -461,7 +468,7 @@
   min-height: 32px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 138, 128, 0.5);
+  border: 1px solid rgba(192, 53, 43, 0.5);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -569,7 +576,7 @@
   max-width: 68ch;
   font-size: 16px;
   line-height: 1.6;
-  color: #d4d8de;
+  color: #2b3038;
 }
 
 .obs .postMeta {
@@ -688,7 +695,7 @@
 }
 
 .obs .react-flow__attribution {
-  background: rgba(13, 15, 18, 0.8);
+  background: rgba(242, 243, 244, 0.85);
 }
 
 .obs .react-flow__attribution a {
@@ -709,7 +716,7 @@
 }
 
 .obs .react-flow__controls-button:hover {
-  background: #232932;
+  background: #e3e6ea;
 }
 
 .obs .react-flow__node {
@@ -746,8 +753,8 @@
   font-size: 12px;
 }
 
-.obs .legendDone { border-color: rgba(127, 214, 164, 0.55); color: var(--o-good); background: transparent; }
-.obs .legendActive { border-color: rgba(134, 162, 255, 0.7); color: var(--o-accent); background: transparent; }
+.obs .legendDone { border-color: rgba(28, 125, 79, 0.55); color: var(--o-good); background: transparent; }
+.obs .legendActive { border-color: rgba(39, 72, 232, 0.6); color: var(--o-accent); background: transparent; }
 .obs .legendPending { background: transparent; }
 
 .obs .feedPanel {
@@ -761,7 +768,7 @@
   gap: 4px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(236, 238, 241, 0.25) transparent;
+  scrollbar-color: rgba(16, 18, 22, 0.25) transparent;
 }
 
 .obs .feedItem {
@@ -773,7 +780,7 @@
 }
 
 .obs .feedItem:hover {
-  background: rgba(236, 238, 241, 0.05);
+  background: rgba(16, 18, 22, 0.05);
 }
 
 .obs .feedTop {
@@ -833,7 +840,7 @@
 
 .obs .nhLinks a {
   color: var(--o-ink);
-  text-decoration-color: rgba(236, 238, 241, 0.35);
+  text-decoration-color: rgba(16, 18, 22, 0.35);
   text-underline-offset: 3px;
 }
 
@@ -855,9 +862,9 @@
 }
 
 .obs .nhNotice {
-  border-color: rgba(229, 181, 103, 0.45);
-  background: rgba(229, 181, 103, 0.07);
-  color: #f1d9a8;
+  border-color: rgba(154, 98, 16, 0.45);
+  background: rgba(154, 98, 16, 0.07);
+  color: #6b4a0f;
   border-radius: 12px;
   padding: 12px 16px;
 }
@@ -885,7 +892,7 @@
 }
 
 .obs .nhTable tbody tr:hover {
-  background: rgba(236, 238, 241, 0.035);
+  background: rgba(16, 18, 22, 0.035);
 }
 
 .obs .nhTable a {
@@ -899,22 +906,22 @@
 
 .obs .nh-active,
 .obs .nh-completed,
-.obs .nh-settled { background: rgba(127, 214, 164, 0.16); color: var(--o-good); }
+.obs .nh-settled { background: rgba(28, 125, 79, 0.12); color: var(--o-good); }
 .obs .nh-running,
 .obs .nh-funded,
 .obs .nh-pending,
 .obs .nh-pending-claim,
 .obs .nh-awaiting-heartbeat,
-.obs .nh-draining { background: rgba(134, 162, 255, 0.16); color: var(--o-accent); }
+.obs .nh-draining { background: rgba(39, 72, 232, 0.1); color: var(--o-accent); }
 .obs .nh-stale,
 .obs .nh-stalled,
 .obs .nh-partial-payment,
 .obs .nh-refunded,
-.obs .nh-no-manifest { background: rgba(229, 181, 103, 0.16); color: var(--o-warn); }
+.obs .nh-no-manifest { background: rgba(154, 98, 16, 0.12); color: var(--o-warn); }
 .obs .nh-revoked,
-.obs .nh-failed { background: rgba(255, 138, 128, 0.16); color: var(--o-bad); }
+.obs .nh-failed { background: rgba(192, 53, 43, 0.1); color: var(--o-bad); }
 .obs .nh-unavailable,
-.obs .nh-unknown { background: rgba(236, 238, 241, 0.08); color: var(--o-muted); }
+.obs .nh-unknown { background: rgba(16, 18, 22, 0.08); color: var(--o-muted); }
 
 /* ---------- responsive ---------- */
 
@@ -1014,4 +1021,12 @@
   .obs * {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ---------- elevation on light surfaces ---------- */
+
+.obs .panel,
+.obs .postCard,
+.runStrip {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 22px 44px -32px rgba(16, 18, 22, 0.25);
 }

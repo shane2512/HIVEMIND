@@ -4,12 +4,12 @@ import ObserverDashboard from '../ObserverDashboard';
 import '../landing/landing.css';
 import './observer.css';
 
-const BACKGROUND = '#0d0f12';
+const BACKGROUND = '#f2f3f4';
 
 export default function ObserverPage() {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // The observer is dark all the way down, including the overscroll area behind the page.
+  // The overscroll area behind the page matches the page background.
   useEffect(() => {
     const previous = document.body.style.background;
     document.body.style.background = BACKGROUND;

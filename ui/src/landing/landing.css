@@ -1,22 +1,22 @@
 /*
   HIVE MIND landing page.
-  Direction: graphite from the first screen to the footer, with a silver globe as the single bright object. The observer uses the same theme.
+  Direction: cold-luxury silver from the first screen to the footer, one cobalt accent. The observer uses the same theme.
   Shape system: pills for controls, 20px panels, 12px inner surfaces (outer = inner + 8px padding).
   Accent: one cobalt, used for focus, the active pipeline step and links. Type: Geist and Geist Mono, self-hosted.
 */
 
 .lp-root {
-  --lp-bg: #0d0f12;
-  --lp-ink: #eceef1;
-  --lp-muted: #9aa1ab;
-  --lp-line: rgba(236, 238, 241, 0.13);
-  --lp-accent: #86a2ff;
-  --lp-dark-bg: #0d0f12;
-  --lp-dark-surface: #14171c;
-  --lp-dark-ink: #eceef1;
-  --lp-dark-muted: #9aa1ab;
-  --lp-dark-line: rgba(236, 238, 241, 0.13);
-  --lp-dark-accent: #86a2ff;
+  --lp-bg: #f2f3f4;
+  --lp-ink: #101216;
+  --lp-muted: #565c66;
+  --lp-line: rgba(16, 18, 22, 0.13);
+  --lp-accent: #2748e8;
+  --lp-dark-bg: #f2f3f4;
+  --lp-dark-surface: #fbfbfc;
+  --lp-dark-ink: #101216;
+  --lp-dark-muted: #565c66;
+  --lp-dark-line: rgba(16, 18, 22, 0.13);
+  --lp-dark-accent: #2748e8;
   --lp-ease: cubic-bezier(0.2, 0, 0, 1);
 
   position: relative;
@@ -94,20 +94,20 @@
   gap: 24px;
   border-radius: 999px;
   border: 1px solid var(--lp-line);
-  background: rgba(20, 23, 28, 0.74);
+  background: rgba(244, 245, 246, 0.74);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 30px -18px rgba(16, 18, 22, 0.35);
   transition-property: background-color, border-color, color;
   transition-duration: 300ms;
   transition-timing-function: var(--lp-ease);
 }
 
 .lp-nav.on-dark .lp-nav-inner {
-  background: rgba(20, 23, 28, 0.74);
+  background: rgba(244, 245, 246, 0.74);
   border-color: var(--lp-dark-line);
   color: var(--lp-dark-ink);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 30px -18px rgba(16, 18, 22, 0.35);
 }
 
 .lp-brand {
@@ -143,12 +143,12 @@
 
 .lp-nav-links a:hover {
   color: var(--lp-ink);
-  background: rgba(236, 238, 241, 0.08);
+  background: rgba(16, 18, 22, 0.08);
 }
 
 .lp-nav.on-dark .lp-nav-links a:hover {
   color: var(--lp-dark-ink);
-  background: rgba(236, 238, 241, 0.08);
+  background: rgba(16, 18, 22, 0.08);
 }
 
 .lp-menu {
@@ -199,7 +199,7 @@
 }
 
 .lp-btn-primary:hover {
-  background: #ffffff;
+  background: #232830;
 }
 
 .lp-btn-ghost {
@@ -209,7 +209,7 @@
 }
 
 .lp-btn-ghost:hover {
-  background: rgba(236, 238, 241, 0.07);
+  background: rgba(16, 18, 22, 0.07);
 }
 
 .lp-btn-nav {
@@ -231,7 +231,7 @@
 }
 
 .lp-btn-light:hover {
-  background: #ffffff;
+  background: #232830;
 }
 
 /* ---------- split text ---------- */
@@ -281,7 +281,7 @@
   padding: 92px 24px 48px;
   display: flex;
   align-items: center;
-  background: radial-gradient(60% 55% at 74% 46%, rgba(236, 238, 241, 0.07), transparent 70%);
+  background: radial-gradient(60% 55% at 74% 46%, rgba(255, 255, 255, 0.95), transparent 70%);
 }
 
 .lp-hero-inner {
@@ -326,7 +326,7 @@
   inset: 78% 12% -6%;
   z-index: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(236, 238, 241, 0.13), transparent);
+  background: radial-gradient(closest-side, rgba(16, 18, 22, 0.13), transparent);
   filter: blur(18px);
   pointer-events: none;
 }
@@ -345,9 +345,7 @@
 /* ---------- proof ---------- */
 
 .lp-proof {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 120px 24px 140px;
+  padding: 120px max(24px, calc((100vw - 1240px) / 2)) 140px;
   display: grid;
   gap: 56px;
 }
@@ -513,7 +511,7 @@
   display: block;
   padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(236, 238, 241, 0.05);
+  background: rgba(16, 18, 22, 0.05);
   font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
   font-size: 13px;
   line-height: 1.5;
@@ -574,10 +572,10 @@
   pointer-events: none;
 }
 
-.lp-card:nth-child(1) { background: #14171c; }
-.lp-card:nth-child(2) { background: #171b21; }
-.lp-card:nth-child(3) { background: #1a1f26; }
-.lp-card:nth-child(4) { background: #1d232b; }
+.lp-card:nth-child(1) { background: #ffffff; }
+.lp-card:nth-child(2) { background: #fcfcfd; }
+.lp-card:nth-child(3) { background: #f9fafb; }
+.lp-card:nth-child(4) { background: #f5f6f8; }
 
 .lp-card h3 {
   grid-column: 1;
@@ -606,7 +604,7 @@
   gap: 18px;
   align-content: center;
   border-radius: 12px;
-  background: rgba(236, 238, 241, 0.045);
+  background: rgba(16, 18, 22, 0.045);
 }
 
 .lp-card li {
@@ -674,7 +672,7 @@
   margin: 0;
   padding: 20px 18px;
   border-radius: 12px;
-  background: rgba(236, 238, 241, 0.045);
+  background: rgba(16, 18, 22, 0.045);
   font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
   font-size: 13.5px;
   line-height: 1.7;
@@ -684,7 +682,7 @@
 }
 
 .lp-diptych .is-fail pre {
-  box-shadow: inset 0 0 0 1px rgba(255, 138, 128, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(198, 54, 43, 0.4);
 }
 
 /* ---------- join ---------- */
@@ -793,7 +791,7 @@
   letter-spacing: -0.06em;
   line-height: 0.85;
   white-space: nowrap;
-  color: rgba(236, 238, 241, 0.92);
+  color: rgba(16, 18, 22, 0.92);
 }
 
 .lp-foot-note {
@@ -829,11 +827,11 @@
     padding: 12px;
     border-radius: 20px;
     border: 1px solid var(--lp-line);
-    background: rgba(20, 23, 28, 0.96);
+    background: rgba(244, 245, 246, 0.96);
   }
 
   .lp-nav.on-dark .lp-mobile.open {
-    background: rgba(20, 23, 28, 0.96);
+    background: rgba(244, 245, 246, 0.96);
     border-color: var(--lp-dark-line);
   }
 
@@ -943,4 +941,13 @@
   .lp-card {
     position: static;
   }
+}
+
+/* ---------- elevation on light surfaces ---------- */
+
+.lp-panel,
+.lp-card,
+.lp-diptych figure,
+.lp-code {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 22px 44px -32px rgba(16, 18, 22, 0.28);
 }

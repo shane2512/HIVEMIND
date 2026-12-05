@@ -187,7 +187,7 @@ export default function LandingPage() {
     const html = document.documentElement;
     const previousBackground = document.body.style.background;
     html.classList.add('lp-js');
-    document.body.style.background = '#0d0f12';
+    document.body.style.background = '#f2f3f4';
     return () => {
       html.classList.remove('lp-js');
       document.body.style.background = previousBackground;
