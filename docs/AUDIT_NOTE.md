@@ -59,7 +59,7 @@ and verifies they are indexed. `scripts/agent-lifecycle.js` does the same per me
 3. **No settlement runs at runtime.** `fundEscrow` and `releaseEscrowPayment` are not called by any agent loop or script.
    `report-publisher-loop.js` publishes `PIPELINE_COMPLETE` with a hardcoded `totalPipeSettled: '0.013'` and `allAttestationsVerified: true`.
 4. **`PipeEscrow.releasePayment` is not bound to an attestation.** It has no caller restriction and no attestation reference. The contract comments and
-   `ARCHITECTURE.md` say it verifies HCS attestations; the code cannot do that.
+   the v1 [`ARCHITECTURE.md`](https://github.com/shane2512/HIVEMIND/blob/pre-ethglobal-baseline/ARCHITECTURE.md) say it verifies HCS attestations; the code cannot do that.
 5. **Pipeline NFT threshold is unreachable.** `plumber-loop.js` counts completions per `pipelineId`, and every pipeline ID completes once, so the
    10-completion threshold is never met.
 6. **Attestation hashes are never recomputed.** `outputHash` is published but no consumer checks it against `outputSummary`.
