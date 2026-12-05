@@ -1,6 +1,6 @@
 # HIVE MIND — Agent Specifications
 
-All agents are OpenClaw agents using the Hedera Agent Kit for wallet management and Hedera service interactions.
+All agents are Node.js processes. Task attestations and heartbeats are published to HCS through the Hedera Agent Kit v4 (`submit_topic_message_tool`, direct tool call, no LLM). The toolkit is restricted to that one tool and a `RejectToolPolicy` blocks 13 fund- or account-moving tools. Escrow, HTS and NFT actions use the SDK and ethers directly. OpenClaw is not used by the runtime.
 
 ---
 

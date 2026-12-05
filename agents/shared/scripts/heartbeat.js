@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { publishToHCS } = require('./hcs-publish');
+const { publishPreferKit } = require('./hcs-publish-kit');
 const { getHeartbeatSettings } = require('../lifecycle-config');
 
 function buildHeartbeatMessage({ agentId, walletId, ttlSec, status = 'active', now = new Date() }) {
@@ -26,7 +26,7 @@ function buildHeartbeatMessage({ agentId, walletId, ttlSec, status = 'active', n
 
 // Starts a periodic AGENT_HEARTBEAT publisher. Failures are logged and retried on the next tick; they never crash the agent.
 // Returns { stop() }. The timer is unref'd so it cannot keep a finished process alive.
-function startHeartbeat({ agentId, walletId = process.env.HEDERA_OPERATOR_ID, publish = publishToHCS, settings = getHeartbeatSettings() }) {
+function startHeartbeat({ agentId, walletId = process.env.HEDERA_OPERATOR_ID, publish = publishPreferKit, settings = getHeartbeatSettings() }) {
   if (!settings.enabled) {
     console.log(`[${agentId}] heartbeat disabled (HEARTBEAT_ENABLED=false)`);
     return { stop() {} };

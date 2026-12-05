@@ -120,7 +120,7 @@ async function startRiskScorerLoop(custom = {}) {
 
   const hederaKit = await getHederaAgentKitContext();
   if (hederaKit.enabled) {
-    console.log('[risk-scorer-01] Hedera Agent Kit ready (AUTONOMOUS)');
+    console.log(`[risk-scorer-01] Hedera Agent Kit v4 ready (${hederaKit.mode}, tools: ${(hederaKit.toolNames || []).join(', ')}, policies: ${(hederaKit.policies || []).join(', ')})`);
   } else {
     console.log(`[risk-scorer-01] Hedera Agent Kit unavailable: ${hederaKit.error}`);
   }

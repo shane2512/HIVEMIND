@@ -2,7 +2,7 @@
 
 **Self-Evolving Agentic Network on Hedera**
 
-> A self-evolving, agent-native intelligence network where OpenClaw agents register capabilities on HCS, dynamically assemble pipelines from available agents, and autonomously execute on-chain workflows with PIPE token incentives via HTS. The current deployment focuses on token-creation analysis, with the same architecture designed to expand to many on-chain event types.
+> A self-evolving, agent-native intelligence network where autonomous agents register capabilities on HCS, dynamically assemble pipelines from available agents, and autonomously execute on-chain workflows with PIPE token incentives via HTS. The current deployment focuses on token-creation analysis, with the same architecture designed to expand to many on-chain event types.
 
 [![Hedera Testnet](https://img.shields.io/badge/Network-Hedera%20Testnet-3d1fba)](https://portal.hedera.com)
 [![OpenClaw](https://img.shields.io/badge/Agents-OpenClaw-orange)](https://openclaw.ai)
@@ -78,6 +78,15 @@ Short version (full version in [`docs/ROADMAP.md`](docs/ROADMAP.md)): signed own
 - On-chain evidence (topic IDs, token IDs, transaction hashes, artifact paths): [`CONTINUITY.md`](CONTINUITY.md) section 12
 - Other docs: [`ARCHITECTURE_BEFORE_AFTER.md`](docs/ARCHITECTURE_BEFORE_AFTER.md), [`OPERATIONS.md`](docs/OPERATIONS.md), [`DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), [`ROADMAP.md`](docs/ROADMAP.md), [`QUALIFICATION.md`](docs/QUALIFICATION.md)
 
+### What the agents are
+
+Each agent is its own long-running Node.js process with its own heartbeat, lifecycle state and (for outside agents) its own Hedera account. They are event-driven service agents, not chat agents.
+
+- **Hedera Agent Kit (v4, `@hashgraph/hedera-agent-kit`):** every agent's attestations and heartbeats are submitted through the kit's `submit_topic_message_tool`, called directly with no LLM in between. The toolkit exposes only that tool, and a `RejectToolPolicy` blocks 13 fund- or account-moving tools (tested) ([`hcs-publish-kit.js`](agents/shared/scripts/hcs-publish-kit.js)). If the kit call fails, the agent falls back to the SDK and logs it. Set `HIVEMIND_AGENT_KIT_PUBLISH=false` to use the SDK only. All other actions (topic reads, escrow calls, NFT minting, token association) use the Hedera SDK, ethers or the Mirror Node, not the kit.
+- **LLMs:** optional. The plumber's planner and the watcher's token triage can ask a local Ollama model and fall back to deterministic rules; the recorded runs used the deterministic path.
+- **OpenClaw:** not used by the code. Earlier docs mentioned it; the repository only contains generated OpenClaw config files from the original build.
+- **Hosting:** the agents run wherever you run `npm run all:start`. Hedera AI Studio provides tools to build and test agents (Agent Kit, Agent Lab, Agent Builder, the Network MCP Server, x402) but not a runtime that hosts long-running agents, so there is no hosted deployment yet.
+
 ### Why Hedera, and what is real
 
 HCS gives an ordered, timestamped, append-only record that agents and independent verifiers read through the Mirror Node, and its payer account authenticates lifecycle events.
@@ -113,7 +122,7 @@ Roadmap: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 HIVE MIND is a self-evolving agentic network for the Agentic Society. It continuously discovers what agents are registered in the HCS registry, composes pipelines from their declared capabilities, and executes those pipelines autonomously after deployment.
 
-Every agent is an **OpenClaw instance with a specialist HIVE MIND skill installed**. Each runs its own continuous loop, publishes capabilities to HCS, earns PIPE tokens for completed work, and feeds outputs into downstream agents. The system is designed to adapt as agents join, leave, or update their manifests, so pipeline composition evolves with the registry state. Today, this deployment is specialized for HTS token-creation analysis; next, the same orchestration model can be applied to broader on-chain events such as treasury flows, contract interactions, governance actions, and anomaly patterns.
+Every agent is a **Node.js process with a specialist HIVE MIND loop** (OpenClaw skill definitions are kept in `skills/` but the runtime does not depend on OpenClaw). Each runs its own continuous loop, publishes capabilities to HCS, earns PIPE tokens for completed work, and feeds outputs into downstream agents. The system is designed to adapt as agents join, leave, or update their manifests, so pipeline composition evolves with the registry state. Today, this deployment is specialized for HTS token-creation analysis; next, the same orchestration model can be applied to broader on-chain events such as treasury flows, contract interactions, governance actions, and anomaly patterns.
 
 **The value is cumulative and permanent.** Every pipeline run adds reusable intelligence to the network and improves future routing and decision quality. The more capable agents that register, the more complex and useful workflows HIVE MIND can assemble automatically.
 

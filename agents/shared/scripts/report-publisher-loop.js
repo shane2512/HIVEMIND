@@ -39,7 +39,7 @@ async function startReportPublisherLoop(custom = {}) {
 
   const hederaKit = await getHederaAgentKitContext();
   if (hederaKit.enabled) {
-    console.log('[report-publisher-01] Hedera Agent Kit ready (AUTONOMOUS)');
+    console.log(`[report-publisher-01] Hedera Agent Kit v4 ready (${hederaKit.mode}, tools: ${(hederaKit.toolNames || []).join(', ')}, policies: ${(hederaKit.policies || []).join(', ')})`);
   } else {
     console.log(`[report-publisher-01] Hedera Agent Kit unavailable: ${hederaKit.error}`);
   }

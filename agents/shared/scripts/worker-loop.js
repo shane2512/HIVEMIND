@@ -69,7 +69,7 @@ async function startWorkerLoop({ agentId, mode }, custom = {}) {
 
   const hederaKit = await getHederaAgentKitContext();
   if (hederaKit.enabled) {
-    console.log(`[${agentId}] Hedera Agent Kit ready (${hederaKit.mode})`);
+    console.log(`[${agentId}] Hedera Agent Kit v4 ready (${hederaKit.mode}, tools: ${(hederaKit.toolNames || []).join(', ')}, policies: ${(hederaKit.policies || []).join(', ')})`);
   } else {
     console.log(`[${agentId}] Hedera Agent Kit unavailable: ${hederaKit.error}`);
   }

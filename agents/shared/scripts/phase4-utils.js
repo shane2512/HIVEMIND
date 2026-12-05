@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readTopicMessages } = require('./hcs-read');
-const { publishToHCS } = require('./hcs-publish');
+const { publishPreferKit } = require('./hcs-publish-kit');
 const { loadCore } = require('../core-loader');
 
 function sleep(ms) {
@@ -146,7 +146,8 @@ async function publishTaskAttestation({ agentId, pipelineId, taskId, stageIndex,
     }
   };
 
-  await publishToHCS(topic, message);
+  // Agents attest through the Hedera Agent Kit (SDK fallback), so the kit performs the on-chain action, not just starts up.
+  await publishPreferKit(topic, message);
   return outputHash;
 }
 
