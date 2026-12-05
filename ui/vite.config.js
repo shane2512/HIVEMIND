@@ -6,11 +6,17 @@ import react from '@vitejs/plugin-react';
 // Hosting note: the build reads files outside ui/, so a host with a restricted root directory (for example Vercel with
 // root = ui) must allow source files outside the root directory.
 const coreDir = fileURLToPath(new URL('../agents/shared/core', import.meta.url));
+// canonical.mjs imports node:crypto for SHA-256; the browser build swaps in a small synchronous implementation
+// (tested against node:crypto) so evidence is verified in the browser by the same code the agents run.
+const cryptoShim = fileURLToPath(new URL('./src/shims/node-crypto.js', import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { '@hivemind-core': coreDir }
+    alias: [
+      { find: '@hivemind-core', replacement: coreDir },
+      { find: /^node:crypto$/, replacement: cryptoShim }
+    ]
   },
   server: {
     fs: { allow: ['..'] },

@@ -197,17 +197,57 @@ export async function readTopicSince(topicId, afterSequence = 0, maxMessages = 5
   return decoded;
 }
 
+// Messages with sequenceNumber in (afterSequence, upToSequence], ascending, chunks reassembled.
+export async function readTopicRange(topicId, afterSequence, upToSequence) {
+  const base = getMirrorBase();
+  const params = new URLSearchParams();
+  params.set('limit', '100');
+  params.set('order', 'asc');
+  if (afterSequence > 0) params.append('sequencenumber', `gt:${afterSequence}`);
+  params.append('sequencenumber', `lte:${upToSequence}`);
+  let url = `${base}/api/v1/topics/${topicId}/messages?${params.toString()}`;
+  const raw = [];
+  let pages = 0;
+  while (url && pages < 20) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Mirror request failed ${res.status}`);
+    const data = await res.json();
+    raw.push(...(data.messages || []));
+    pages += 1;
+    const next = data.links && data.links.next;
+    url = next ? `${base}${next}` : null;
+  }
+  const decoded = decodeRawMirrorMessages(raw);
+  decoded.sort((a, b) => Number(a.sequenceNumber || 0) - Number(b.sequenceNumber || 0));
+  return decoded;
+}
+
+// One message, which may have been chunked: looks back 30 sequences for earlier chunks (same as agents/shared/scripts/hcs-read.js).
+export async function readTopicMessageAt(topicId, sequenceNumber, lookback = 30) {
+  const seq = Number(sequenceNumber);
+  const window = await readTopicRange(topicId, Math.max(0, seq - lookback - 1), seq);
+  return window.find((m) => Number(m.sequenceNumber) === seq) || null;
+}
+
+// The public HIVE MIND testnet topics. Topic IDs are public, so the deployed site works even when the host has no env vars.
+const DEFAULT_TOPICS = {
+  registry: '0.0.11730408',
+  task: '0.0.11730409',
+  attestation: '0.0.11730410',
+  report: '0.0.11730412'
+};
+
 export function getTopics() {
   return {
-    taskTopic: import.meta.env.VITE_HCS_TASK_TOPIC || '',
-    attTopic: import.meta.env.VITE_HCS_ATTESTATION_TOPIC || '',
-    reportTopic: import.meta.env.VITE_HCS_REPORT_TOPIC || '',
-    registryTopic: import.meta.env.VITE_HCS_REGISTRY_TOPIC || ''
+    taskTopic: import.meta.env.VITE_HCS_TASK_TOPIC || DEFAULT_TOPICS.task,
+    attTopic: import.meta.env.VITE_HCS_ATTESTATION_TOPIC || DEFAULT_TOPICS.attestation,
+    reportTopic: import.meta.env.VITE_HCS_REPORT_TOPIC || DEFAULT_TOPICS.report,
+    registryTopic: import.meta.env.VITE_HCS_REGISTRY_TOPIC || DEFAULT_TOPICS.registry
   };
 }
 
 export function getLifecycleConfig() {
-  const admins = String(import.meta.env.VITE_REGISTRY_ADMIN_ACCOUNTS || '')
+  const admins = String(import.meta.env.VITE_REGISTRY_ADMIN_ACCOUNTS || '0.0.8065270')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);

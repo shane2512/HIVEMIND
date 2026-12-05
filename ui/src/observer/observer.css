@@ -1198,3 +1198,147 @@
 .obsPane > .pgPanel { order: 1; }
 .obsPane > .pipelineTiming { order: 2; }
 .obsPane > .feedPanel { order: 3; }
+
+/* ---------- latest run, verified in the browser ---------- */
+
+.obs .lrv {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--o-line);
+  background: var(--o-surface);
+}
+
+.lrvHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.lrvHead h2 {
+  margin: 4px 0 0;
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.lrvEyebrow {
+  margin: 0;
+  font-size: 13px;
+  color: var(--o-muted);
+}
+
+.lrvVerdict {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 560;
+  border: 1px solid currentColor;
+}
+
+.lrv-good { color: var(--o-good); background: rgba(28, 125, 79, 0.08); }
+.lrv-bad { color: var(--o-bad); background: rgba(192, 53, 43, 0.08); }
+.lrv-busy { color: var(--o-muted); background: rgba(16, 18, 22, 0.04); }
+
+.lrvNote {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--o-muted);
+}
+
+.lrvFacts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px 24px;
+}
+
+.lrvFacts dt {
+  font-size: 12px;
+  color: var(--o-muted);
+}
+
+.lrvFacts dd {
+  margin: 4px 0 0;
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.lrvFacts a,
+.lrvList a {
+  color: var(--o-accent);
+}
+
+.lrvError {
+  margin: 0;
+  color: var(--o-bad);
+  font-size: 14px;
+}
+
+.lrvMore summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 560;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.lrvList,
+.lrvChecks {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+}
+
+.lrvList li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lrvChecks {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.lrvChecks li {
+  display: grid;
+  grid-template-columns: 44px minmax(160px, 1.2fr) 2fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.lrvChecks .lrvMark { font-weight: 600; }
+.lrvChecks li.ok .lrvMark { color: var(--o-good); }
+.lrvChecks li.fail .lrvMark { color: var(--o-bad); }
+.lrvChecks .lrvDetail { color: var(--o-muted); overflow-wrap: anywhere; }
+
+.lrvActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.obs .lrv .obsBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .lrvChecks li { grid-template-columns: 44px 1fr; }
+  .lrvChecks .lrvDetail { grid-column: 2; }
+}

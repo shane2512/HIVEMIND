@@ -4,6 +4,7 @@ import HCSFeed from './components/HCSFeed';
 import PipelineGraph from './observer/PipelineGraph';
 import NetworkHealth from './components/NetworkHealth';
 import RunStrip from './observer/RunStrip';
+import LatestRunVerify from './observer/LatestRunVerify';
 
 import { getTopics, getLifecycleConfig, readTopicMessages, readTopicSince } from './topic-api';
 import { computeTelemetry } from '@hivemind-core/telemetry.mjs';
@@ -174,9 +175,12 @@ function buildPipelines(taskMsgs, attMsgs, reportMsgs) {
     const completeTs = toMs(complete?.message?.timestamp);
     const safeDelta = (a, b) => (a && b ? a - b : null);
 
+    const consensusSecs = Number(String(blueprint.consensusTimestamp || '').split('.')[0]);
+
     pipelines.push({
       pipelineId,
       taskId,
+      startedAtMs: Number.isFinite(consensusSecs) && consensusSecs > 0 ? consensusSecs * 1000 : blueprintTs,
       plannerMode: payload.planner?.mode || 'unknown',
       status: complete ? 'COMPLETED' : 'ACTIVE',
       stages,
@@ -422,7 +426,16 @@ export default function ObserverDashboard() {
       return;
     }
 
-    const preferred = pipelines.find((pipeline) => pipeline.status === 'ACTIVE') || pipelines[0];
+    // Default view: a run in progress right now, otherwise the newest run that published evidence (so a viewer who opens
+    // the page after the agents stopped lands on the last finished run, not on an old run that never completed).
+    const RECENT_MS = 10 * 60 * 1000;
+    const withEvidence = new Set(
+      attMsgs.filter((m) => m.message?.messageType === 'EVIDENCE_BUNDLE').map((m) => m.message?.payload?.pipelineId)
+    );
+    const preferred =
+      pipelines.find((pipeline) => pipeline.status === 'ACTIVE' && pipeline.startedAtMs && Date.now() - pipeline.startedAtMs < RECENT_MS) ||
+      pipelines.find((pipeline) => withEvidence.has(pipeline.pipelineId)) ||
+      pipelines[0];
     const hasSelected = pipelines.some((pipeline) => pipeline.pipelineId === selectedPipelineId);
     // Follow a pipeline that appears after the first load, unless the viewer picked one by hand.
     const seen = seenPipelinesRef.current;
@@ -433,7 +446,7 @@ export default function ObserverDashboard() {
     } else if (!hasSelected) {
       setSelectedPipelineId(preferred.pipelineId);
     }
-  }, [pipelines, selectedPipelineId]);
+  }, [pipelines, selectedPipelineId, attMsgs]);
 
   const selectedPipeline = useMemo(() => {
     if (!pipelines.length) {
@@ -593,6 +606,17 @@ export default function ObserverDashboard() {
         pipelines={telemetry ? telemetry.pipelines : null}
         selectedId={selectedPipelineId}
         onSelect={(id) => {
+          pinnedRef.current = true;
+          setSelectedPipelineId(id);
+          setActiveTab('pipelines');
+        }}
+      />
+
+      <LatestRunVerify
+        attMsgs={attMsgs}
+        topics={topics}
+        selectedPipelineId={selectedPipelineId}
+        onShowPipeline={(id) => {
           pinnedRef.current = true;
           setSelectedPipelineId(id);
           setActiveTab('pipelines');
