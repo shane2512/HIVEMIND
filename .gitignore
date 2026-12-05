@@ -33,7 +33,7 @@ build/
 *.swp
 **/.state/
 
-# OpenClaw local workspaces
+# Local agent workspaces
 agents/*/workspace/
 
 # Accidental malformed folder from local extraction

@@ -22,7 +22,6 @@
     "phase4:start": "node scripts/start-phase4.js",
     "phase5:verify": "node scripts/verify-phase5.js",
     "phase5:runbook": "node scripts/run-phase5-runbook.js",
-    "openclaw:generate-configs": "node scripts/generate-openclaw-configs.js",
     "token:test:create": "node scripts/create-test-token.js",
     "task:mock": "node scripts/publish-mock-taskbundle.js",
     "pipeline:complete": "node scripts/publish-pipeline-complete.js",

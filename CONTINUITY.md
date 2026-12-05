@@ -62,7 +62,6 @@ The progress file says a full task to complete chain was observed; the run artif
 |---|---|
 | `npm ci` | exit 0, 797 packages, 73 audit findings (19 low, 22 moderate, 27 high, 5 critical) |
 | `npm run all:start:separate:dry` | exit 0, prints 7 agent commands and the UI command |
-| `npm run openclaw:generate-configs` | exit 0, but rewrites 7 tracked `openclaw-configs/*.json` and writes `~/.openclaw-*` (tracked files were reverted) |
 | `npm run test:connection` | exit 1, missing `HEDERA_OPERATOR_ID`, `HEDERA_OPERATOR_KEY` (expected without credentials) |
 | `node scripts/verify-phase1.js` | exit 1, `HCS_REGISTRY_TOPIC is not set` (expected without credentials) |
 | `node --check` on 59 tracked `.js` files | 0 failures |

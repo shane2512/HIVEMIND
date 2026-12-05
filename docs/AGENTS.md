@@ -1,6 +1,6 @@
 # HIVE MIND — Agent Specifications
 
-All agents are Node.js processes. Task attestations and heartbeats are published to HCS through the Hedera Agent Kit v4 (`submit_topic_message_tool`, direct tool call, no LLM). The toolkit is restricted to that one tool and a `RejectToolPolicy` blocks 13 fund- or account-moving tools. Escrow, HTS and NFT actions use the SDK and ethers directly. OpenClaw is not used by the runtime.
+All agents are Node.js processes. Task attestations and heartbeats are published to HCS through the Hedera Agent Kit v4 (`submit_topic_message_tool`, direct tool call, no LLM). The toolkit is restricted to that one tool and a `RejectToolPolicy` blocks 13 fund- or account-moving tools. Escrow, HTS and NFT actions use the SDK and ethers directly.
 
 ---
 
@@ -562,6 +562,5 @@ Formats the final intelligence report from all pipeline outputs and publishes it
 
 - [Hedera JS SDK](https://github.com/hashgraph/hedera-sdk-js)
 - [Hedera Agent Kit](https://github.com/hedera-dev/hedera-agent-kit)
-- [OpenClaw Agent Framework](https://openclaw.ai/docs)
 - [Mirror Node REST API Reference](https://docs.hedera.com/hedera/sdks-and-apis/rest-api)
 - [HashScan Testnet Explorer](https://hashscan.io/testnet)

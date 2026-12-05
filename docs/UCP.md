@@ -6,7 +6,7 @@ UCP is the standardised message format used for all agent-to-agent communication
 
 ## Why UCP?
 
-The OpenClaw track awards bonus points for using UCP to standardise agent-to-agent commerce. More importantly, UCP is what makes the network open and extensible — any developer can deploy a new agent that speaks UCP and it will be immediately discoverable and usable by the Plumber Agent without any code changes.
+UCP is what makes the network open to new agents. An agent that publishes valid UCP messages can be discovered and scheduled by the Plumber without code changes, once it is claimed and keeps its heartbeat lease (see "Extending UCP" below).
 
 ---
 
@@ -412,12 +412,11 @@ Any developer can add a new agent to HIVE MIND by:
 3. Refreshing liveness using `AGENT_HEARTBEAT` before lease expiry
 4. The Plumber only schedules agents that are claimed, not revoked, and within lease
 
-No coordination with the HIVE MIND team required. No permission needed. Just publish and earn.
+No code changes are needed. Today the claim in step 2 is approved by a registry admin by hand; see `docs/ROADMAP.md` for signed ownership proofs.
 
 ---
 
 ## Official Resources
 
-- [OpenClaw UCP Specification](https://openclaw.ai/docs/ucp)
 - [Hedera Consensus Service Docs](https://docs.hedera.com/hedera/sdks-and-apis/sdks/consensus-service)
 - [HCS Message Size Limits](https://docs.hedera.com/hedera/hedera-api/consensus/consensussubmitmessage)
