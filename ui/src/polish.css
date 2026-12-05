@@ -1,0 +1,112 @@
+/*
+  Shared polish for the observer pages (loaded after styles.css).
+  Replaces the external Google fonts with self-hosted Geist, and applies the same interaction details as the landing page:
+  named transition properties, a 0.96 press scale, visible focus rings and tabular figures for numbers.
+*/
+
+body {
+  font-family: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.brandText {
+  font-family: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  font-weight: 650;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+}
+
+.siteChrome {
+  transition-property: padding;
+  transition-duration: 260ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.siteNav {
+  border-radius: 999px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.textNav {
+  transition-property: color;
+}
+
+.statValue,
+.pipelineTimingGrid strong,
+.postRisk strong,
+.lastUpdated,
+.nodeId,
+.feedMeta,
+.postMeta {
+  font-variant-numeric: tabular-nums;
+}
+
+.statValue,
+.pipelineTimingGrid strong,
+.postRisk strong {
+  font-family: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  letter-spacing: -0.03em;
+}
+
+button,
+.navBtn,
+.primaryBtn,
+.secondaryBtn,
+.observerTabBtn {
+  transition-property: scale, background-color, color, border-color;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+button:active:not(:disabled),
+.navBtn:active,
+.primaryBtn:active,
+.secondaryBtn:active {
+  scale: 0.96;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #2748e8;
+  outline-offset: 3px;
+}
+
+.observerTheme .topBanner,
+.observerTheme .pipelineBar,
+.observerTheme .controlsBar,
+.observerTheme .panel,
+.observerTheme .postCard,
+.observerTheme .statCard {
+  border-radius: 20px;
+}
+
+.observerTheme .statCard {
+  padding: 14px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .navBtn,
+  .siteChrome {
+    transition-duration: 0.01ms;
+  }
+
+  button:active:not(:disabled),
+  .navBtn:active {
+    scale: 1;
+  }
+}

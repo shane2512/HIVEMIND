@@ -29,6 +29,7 @@ Lifecycle governance, verifiable evidence bundles, attestation-bound PIPE settle
 Code and tests are complete (122 unit tests and 16 contract tests pass, see `CONTINUITY.md` section 11).
 The features have been run on Hedera testnet: full pipelines with per-agent PIPE payments, evidence bundles that pass `npm run evidence:verify` (61 checks), a lifecycle demo (revoke, stale, recover), and an external agent (`ext-liquidity-02`) that was scheduled, attested and paid in four settled pipelines.
 Transaction hashes, topic and token IDs, and artifact paths are in `CONTINUITY.md` section 12. A reputation NFT (collection `0.0.11730434`, serial 1) was minted after the 10th settled pipeline of one template. Not done: a deployed dashboard URL and a demo video (see `TODO.md`).
+The landing page (`ui/src/landing/`) was redesigned after the contract work: GSAP and Lenis motion, a pinned pipeline story, and figures taken from `CONTINUITY.md`. Run it with `npm --prefix ui run dev`.
 
 ### Before/after summary
 

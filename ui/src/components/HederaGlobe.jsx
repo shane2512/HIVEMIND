@@ -261,10 +261,11 @@ function Globe() {
   );
 }
 
-export default function HederaGlobe({ sphereRef }) {
+// `className` lets the new landing page place the globe in its own layout; `frameloop="never"` pauses rendering offscreen.
+export default function HederaGlobe({ sphereRef, className = 'heroSphere', frameloop = 'always' }) {
   return (
-    <div className="heroSphere" aria-hidden="true" ref={sphereRef}>
-      <Canvas camera={{ position: [0, 0, 6], fov: 45 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }}>
+    <div className={className} aria-hidden="true" ref={sphereRef}>
+      <Canvas frameloop={frameloop} camera={{ position: [0, 0, 6], fov: 45 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={1.2} />
         <Globe />
         <OrbitControls enableZoom={false} enablePan={false} autoRotate={false} />
